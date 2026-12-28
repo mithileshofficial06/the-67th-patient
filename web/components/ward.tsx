@@ -69,7 +69,7 @@ export function Ward({ report, bugs }: { report: Report; bugs: Bug[] | null }) {
         </div>
 
         {/* wide enough for the beds, but never so wide that the last bed drops off the screen */}
-        <ol className="grid w-full gap-x-2 gap-y-2.5 justify-self-center rounded-md bg-[#eef3ee] p-4 sm:gap-x-3 lg:max-w-[max(34rem,calc((100svh_-_13rem)*1.2))] xl:px-6"
+        <ol className="grid w-full gap-x-2 gap-y-2.5 justify-self-center rounded-md bg-[#eef3ee] p-4 sm:gap-x-3 lg:max-w-[max(34rem,calc((100svh_-_13.5rem)*1.18))] xl:px-6"
           style={{ gridTemplateColumns: `repeat(${inARow}, minmax(0, 1fr))` }}>
           {Array.from({ length: Math.min(patients, MOST_BEDS) }, (_, n) => (
             <li key={n} aria-hidden>
