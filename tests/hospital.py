@@ -1,7 +1,14 @@
-"""A small made-up hospital, so every test knows the right answer before it runs. Nobody in it is real."""
+"""A small made-up hospital, so every test knows the right answer before it runs. Nobody in it is real.
+
+To try the pipeline without the official data, write a small hospital full of mistakes to a folder:
+
+    python tests/hospital.py sample
+    python run.py sample
+"""
 import csv
 import io
 import json
+import sys
 import uuid
 from pathlib import Path
 
@@ -89,3 +96,29 @@ class Hospital:
             text = "".join(line + line_end for line in lines)
             (folder / f"{file}.csv").write_bytes(start + text.encode("utf-8", "surrogateescape"))
         return folder
+
+
+def sample():
+    """40 patients who match, 5 who only just do not, and one bad row of every common kind."""
+    hospital = Hospital()
+    first, *_ = hospital.matching(40)
+    hospital.near_misses()
+    hospital.test(first, day="2013-02-30")                                  # there is no 30 February
+    hospital.test(first, day="2999-01-01")
+    hospital.test(first, value="high")
+    hospital.test(first, value="700")                                       # nobody survives that
+    hospital.test(first, unit="mg/dL")
+    hospital.test("nobody")                                                 # not in patients.csv
+    hospital.rows["observations"].append(hospital.rows["observations"][0])  # written twice
+    hospital.diagnose(first, code="diabetes")
+    hospital.prescribe(first, day="1901-01-01")                             # before birth
+    hospital.add("patients", FIRST="No", LAST="Number")
+    broken = {"observations": ['2013-05-01T11:00:00Z,x,x,4548-4,"a quote that never closes,7.1,%,numeric', "too,few,values"]}
+    return hospital, broken
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("Where should the hospital go? For example: python tests/hospital.py sample")
+    made_up, broken_lines = sample()
+    print("Written to", made_up.write(Path(sys.argv[1]), extra=broken_lines))

@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from hospital import OFFICIAL, ROOT, Hospital
+from hospital import OFFICIAL, ROOT, Hospital, sample
 
 
 def check_books(result):
@@ -126,6 +126,14 @@ def test_hba1c_in_the_other_unit_is_converted(hospital, run):
     result = run(hospital)
     assert result.answer == 10
     assert result.changed["lab results converted to the test's unit, or relabelled"] == 20
+
+
+def test_the_sample_with_all_mistakes_at_once(run):
+    hospital, broken = sample()
+    result = run(hospital, extra=broken)
+    assert result.answer == 40
+    assert len(result.rows) == 12 and len({row["reason"] for row in result.rows}) == 10
+    check_books(result)
 
 
 def test_an_empty_hospital_has_nothing_to_show(run):

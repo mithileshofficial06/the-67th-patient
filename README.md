@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python run.py path/to/folder
 ```
 
-The folder needs `patients.csv`, `conditions.csv`, `medications.csv` and `observations.csv`, laid out like the official files. The data is not in this repository.
+The folder needs `patients.csv`, `conditions.csv`, `medications.csv` and `observations.csv`, laid out like the official files. The data is not in this repository. To try it without the data, `python tests/hospital.py sample` writes a small made-up hospital with a mistake of every common kind, and `python run.py sample` runs it.
 
 | Command | What it does |
 |---|---|

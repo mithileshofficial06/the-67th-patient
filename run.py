@@ -22,8 +22,9 @@ def show(report):
     twins = report["twins"]
     print(f"\n{report['question']}\n")
     for file in report.get("files", []):
-        aside = "; ".join(f"{n:,} {reason}" for reason, n in file["set_aside"].items()) or "none"
-        print(f"  {file['file']:<18}{file['rows']:>11,} rows   {file['kept']:>11,} kept   set aside: {aside}")
+        print(f"  {file['file']:<18}{file['rows']:>11,} rows {file['kept']:>11,} kept {sum(file['set_aside'].values()):>8,} set aside")
+        for reason, rows in file["set_aside"].items():
+            print(f"{'':<49}{rows:>8,} {reason}")
     print(f"\n  Hidden twins right   {sum(t['right'] for t in twins)} of {len(twins)}")
     if "leaks" in report:
         print(f"  Personal details     {report['leaks']} found in the output")
