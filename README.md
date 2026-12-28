@@ -10,7 +10,7 @@ So before anything is cleaned, the program slips its own patients in between the
 
 [![The page of the project: the question on top, the number 66 sewn into a green surgical drape, and a pink wristband with the number 67 coming in from the side](docs/page.jpg)](https://the-67th-patient.vercel.app)
 
-**[Open the page](https://the-67th-patient.vercel.app)**, with nothing to install. It shows a saved run on the official data. The data itself is not there, so its form knows saved answers only: one illness or one drug at a time.
+**[Watch the film](https://youtu.be/PSTfiE5rlhY)** (2 minutes) or **[open the page](https://the-67th-patient.vercel.app)**, with nothing to install. The page shows a saved run on the official data. The data itself is not there, so its form knows saved answers only: one illness or one drug at a time.
 
 The name comes from the official data: 66 patients match, and the 67th is whoever should not be there. Nothing in the code depends on either number.
 
@@ -28,6 +28,7 @@ The name comes from the official data: 66 patients match, and the 67th is whoeve
 | Three bad inputs of our own | [More than 30](#bad-input), and 23 mistakes in our own code |
 | Bonus: moving the dates | Done. The answer is counted on the moved dates and stays the same |
 | Bonus: a feature of our own | The hidden twins, and [where the idea came from](#the-idea) |
+| Demo | [The film](https://youtu.be/PSTfiE5rlhY), 2 minutes, and [the page](https://the-67th-patient.vercel.app) |
 | Design, limits, what we left out, AI log | [One page](docs/one-page.pdf). More in [Limits](#limits), [What we left out](#what-we-left-out) and [AI_LOG.md](AI_LOG.md) |
 
 ## Run it
