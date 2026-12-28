@@ -51,7 +51,7 @@ The folder needs `patients.csv`, `conditions.csv`, `medications.csv` and `observ
 | `python run.py folder --show-small` | for a small test folder: also shows a number under 10, on your screen and in no file |
 | `python -m pytest` | runs the tests |
 
-A run on the official data takes about half a minute on a laptop and writes four things to `out/`: `store.duckdb` (the clean private tables), `report.json` (what happened), `set_aside.csv` (every row that was not used, with its line number and the reason) and, after `--break all`, `bugs.json`.
+A run on the official data takes 20 to 60 seconds on a laptop, needs about 2 GB of memory and writes four things to `out/`: `store.duckdb` (the clean private tables), `report.json` (what happened), `set_aside.csv` (every row that was not used, with its line number and the reason) and, after `--break all`, `bugs.json`.
 
 ## The page
 
