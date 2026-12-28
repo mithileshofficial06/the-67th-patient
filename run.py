@@ -3,6 +3,7 @@
     python run.py path/to/folder              clean, hide, test and answer
     python run.py path/to/folder --break age  plant one bug and watch it get caught
     python run.py path/to/folder --break all  plant every bug, one at a time
+    python run.py path/to/folder --show-small show a number under 10 too, for a small test folder
     python run.py path/to/folder --serve      run, then open the page and the query API
     python run.py --serve                     open them again without a new run
 """
@@ -36,8 +37,11 @@ def show(report):
     print(f"  Time                 {report['seconds']} seconds\n")
     if report["status"] == "released":
         print(f"  ANSWER: {report['answer']} patients\n")
+    elif report["status"] == "refused" and report["answer"] is None:
+        print("  REFUSED: fewer than 10 patients match, so the number is not shown.")
+        print("  Is this a small test folder? Add --show-small to see the number on this screen.\n")
     elif report["status"] == "refused":
-        print("  REFUSED: fewer than 10 patients match, so the number is not shown.\n")
+        print(f"  ANSWER: {report['answer']} patients. A number under 10 is only shown here and is not in any file.\n")
     else:
         print("  ANSWER WITHHELD. The pipeline failed its own test:")
         for problem in report["problems"]:
@@ -75,6 +79,7 @@ def main():
     parser.add_argument("--question", type=Path, default=HERE / "question.json", help="the research question (default: question.json)")
     parser.add_argument("--out", type=Path, default=HERE / "out", help="where to write the results (default: out)")
     parser.add_argument("--break", dest="bug", metavar="BUG", help="plant one bug, or 'all'")
+    parser.add_argument("--show-small", action="store_true", help="show a number under 10 on this screen, for a small test folder")
     parser.add_argument("--serve", action="store_true", help="open the query page after the run")
     args = parser.parse_args()
     sys.stdout.reconfigure(errors="replace")      # some Windows consoles cannot print every letter
@@ -87,7 +92,7 @@ def main():
         q = read_question(args.question)
         if args.bug:
             return show_bugs(args.folder, q, key, args.bug, args.out)
-        report = pipeline.run(args.folder, args.out, q, key)
+        report = pipeline.run(args.folder, args.out, q, key, args.show_small)
     except (FolderError, QuestionError) as error:
         sys.exit(f"Cannot run: {error}")
     show(report)

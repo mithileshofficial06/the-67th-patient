@@ -22,9 +22,9 @@ def hospital():
 @pytest.fixture
 def run(tmp_path):
     """Write a hospital to a folder and run the whole pipeline on it."""
-    def run(hospital, q=OFFICIAL, key=KEY, out="out", **writing):
+    def run(hospital, q=OFFICIAL, key=KEY, out="out", show_small=False, **writing):
         folder = hospital.write(tmp_path / "data", **writing)
-        report = pipeline.run(folder, tmp_path / out, q, key)
+        report = pipeline.run(folder, tmp_path / out, q, key, show_small)
         aside = tmp_path / out / "set_aside.csv"
         rows = list(csv.DictReader(open(aside, encoding="utf-8"))) if aside.exists() else []
         return SimpleNamespace(**report, report=report, rows=rows, folder=folder, out=tmp_path / out)

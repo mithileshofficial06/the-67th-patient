@@ -160,7 +160,7 @@ def clear_old_results(out):
         (out / name).unlink(missing_ok=True)
 
 
-def run(folder, out, q, key):
+def run(folder, out, q, key, show_small=False):
     """One full run. The answer is written only if every check passes."""
     started = time.time()
     clear_old_results(out)
@@ -188,6 +188,8 @@ def run(folder, out, q, key):
                 report |= {"status": "released", "answer": result["count"]}
     report |= {"seconds": round(time.time() - started, 1), "finished": datetime.now().isoformat(timespec="seconds")}
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if show_small and report["status"] == "refused":
+        report["answer"] = result["count"]      # for the screen of the person who has the files. No file ever holds it
     return report
 
 

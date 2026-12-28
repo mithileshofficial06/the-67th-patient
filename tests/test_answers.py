@@ -1,4 +1,5 @@
 """Is the number right?"""
+import json
 import random
 
 import pytest
@@ -31,6 +32,14 @@ def test_nine_patients_are_refused_and_the_twins_do_not_change_that(hospital, ru
     eight = run(hospital, out="eight")
     without_clock = lambda result: {name: value for name, value in result.report.items() if name not in ("seconds", "finished")}
     assert without_clock(nine) == without_clock(eight)
+
+
+def test_a_small_number_can_be_shown_on_the_screen_but_is_never_written(hospital, run):
+    hospital.matching(3)
+    hospital.near_misses()
+    result = run(hospital, show_small=True)
+    assert (result.status, result.answer) == ("refused", 3)
+    assert json.loads((result.out / "report.json").read_text())["answer"] is None
 
 
 def test_the_order_of_the_rows_does_not_matter(hospital, run):
