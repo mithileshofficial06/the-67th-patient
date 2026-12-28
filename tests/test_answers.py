@@ -1,19 +1,9 @@
 """Is the number right?"""
-import json
 import random
 
 import pytest
 
 from hospital import OFFICIAL
-
-
-def every_number(thing):
-    """Every number anywhere inside a report."""
-    if isinstance(thing, dict):
-        return [n for value in thing.values() for n in every_number(value)]
-    if isinstance(thing, list):
-        return [n for value in thing for n in every_number(value)]
-    return [thing] if isinstance(thing, (int, float)) and not isinstance(thing, bool) else []
 
 
 def test_counts_only_the_patients_who_match(hospital, run):
@@ -29,16 +19,18 @@ def test_ten_patients_are_enough(hospital, run):
     assert run(hospital).answer == 10
 
 
-def test_nine_patients_are_refused_even_though_the_twins_make_it_more(hospital, run):
+def test_nine_patients_are_refused_and_the_twins_do_not_change_that(hospital, run):
     hospital.matching(9)
     hospital.near_misses()
-    result = run(hospital)
-    counted_twins = sum(twin["was_counted"] for twin in result.twins)
-    assert counted_twins >= 1
-    assert (result.status, result.answer) == ("refused", None)
-    written = json.loads((result.out / "report.json").read_text())
-    del written["seconds"]
-    assert not {9, 9 + counted_twins} & set(every_number(written)), "the hidden number is somewhere in the report"
+    nine = run(hospital, out="nine")
+    assert sum(twin["was_counted"] for twin in nine.twins) >= 1
+    assert (nine.status, nine.answer) == ("refused", None)
+
+    # one patient fewer, and nothing in the report may tell the two hospitals apart
+    hospital.rows["observations"][0]["VALUE"] = "5.0"
+    eight = run(hospital, out="eight")
+    without_clock = lambda result: {name: value for name, value in result.report.items() if name not in ("seconds", "finished")}
+    assert without_clock(nine) == without_clock(eight)
 
 
 def test_the_order_of_the_rows_does_not_matter(hospital, run):
@@ -53,9 +45,9 @@ def test_the_order_of_the_rows_does_not_matter(hospital, run):
     ({"sex": "M"}, 11),
     ({"age_on_day_one": {"below": 30}}, 11),
     ({"age_on_day_one": {"at_least": 30, "below": 90}}, 13),
-    ({"lab": {"code": "4548-4", "above": 9, "when": "after day one"}}, 11),
-    ({"lab": {"code": "4548-4", "at_least": 7.1, "when": "after day one"}}, 24),
-    ({"lab": {"code": "4548-4", "below": 10, "when": "after day one"}}, 13),
+    ({"lab": {"code": "4548-4", "unit": "%", "above": 9, "when": "after day one"}}, 11),
+    ({"lab": {"code": "4548-4", "unit": "%", "at_least": 7.1, "when": "after day one"}}, 24),
+    ({"lab": {"code": "4548-4", "unit": "%", "below": 10, "when": "after day one"}}, 13),
 ])
 def test_other_questions(hospital, run, change, answer):
     """13 older women with a result of 7.1, and 11 young men with a result of 10."""
