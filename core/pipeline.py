@@ -96,6 +96,7 @@ def judge(work, bug=None):
     if everyone - real != should_add:
         problems.append(f"{should_add} twins should raise the count by {should_add}, but it rose by {everyone - real}")
     problems += [f"{b['file']}: {b['lost']:,} rows went missing" for b in check_books(work) if b["lost"]]
+    problems.sort(key=lambda text: ("must not be counted" not in text, "must be counted" not in text))      # wrong counts first
     return {"count": real, "twins": twins, "problems": problems}
 
 

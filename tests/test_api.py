@@ -90,7 +90,7 @@ def test_a_wrong_twin_blocks_the_question(out, monkeypatch):
     monkeypatch.setattr(api, "question_steps", broken)
     answer = TestClient(api.make_app(out, KEY)).get("/api/count", params={"lab": "4548-4", "above": 5.7}).json()
     assert (answer["status"], answer["patients"]) == ("withheld", None)
-    assert "result is 5.7 %" in answer["reason"]
+    assert "result is 5.7%" in answer["reason"]
 
 
 def test_without_a_finished_run_there_is_nothing_to_ask(tmp_path):

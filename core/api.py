@@ -19,7 +19,7 @@ from .pipeline import test_question
 from .private import SMALLEST_GROUP, TABLES
 from .question import QuestionError, check, question_steps
 
-PAGE = Path(__file__).parent.parent / "web" / "out"
+PAGE = Path(__file__).parent.parent / "page"      # built from web/, so nobody needs Node to see it
 TOO_FEW = f"Fewer than {SMALLEST_GROUP} patients match, so the number is not shown."
 NOTHING_TO_ASK = "There is no finished run to ask. Either nothing has run yet, or the last run failed its own test."
 

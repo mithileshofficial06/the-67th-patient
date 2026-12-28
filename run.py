@@ -3,7 +3,8 @@
     python run.py path/to/folder              clean, hide, test and answer
     python run.py path/to/folder --break age  plant one bug and watch it get caught
     python run.py path/to/folder --break all  plant every bug, one at a time
-    python run.py path/to/folder --serve      run, then open the query page
+    python run.py path/to/folder --serve      run, then open the page and the query API
+    python run.py --serve                     open them again without a new run
 """
 import argparse
 import json
@@ -57,9 +58,14 @@ def show_bugs(folder, q, key, wanted, out):
         (out / "bugs.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
 
+def open_page(out, key):
+    from core.api import serve      # only needed here, and slow to load
+    serve(out, key)
+
+
 def main():
     parser = argparse.ArgumentParser(description="A clinical data pipeline that tests itself on every run.")
-    parser.add_argument("folder", type=Path, help="folder with patients.csv, conditions.csv, medications.csv and observations.csv")
+    parser.add_argument("folder", type=Path, nargs="?", help="folder with patients.csv, conditions.csv, medications.csv and observations.csv")
     parser.add_argument("--question", type=Path, default=HERE / "question.json", help="the research question (default: question.json)")
     parser.add_argument("--out", type=Path, default=HERE / "out", help="where to write the results (default: out)")
     parser.add_argument("--break", dest="bug", metavar="BUG", help="plant one bug, or 'all'")
@@ -67,6 +73,10 @@ def main():
     args = parser.parse_args()
     sys.stdout.reconfigure(errors="replace")      # some Windows consoles cannot print every letter
     key = private.secret_key(HERE / "secret.key")
+    if args.folder is None:
+        if not args.serve:
+            parser.error("which folder? For example: python run.py path/to/folder")
+        return open_page(args.out, key)
     try:
         q = read_question(args.question)
         if args.bug:
@@ -76,8 +86,7 @@ def main():
         sys.exit(f"Cannot run: {error}")
     show(report)
     if args.serve:
-        from core.api import serve
-        serve(args.out, key)
+        open_page(args.out, key)
     sys.exit(1 if report["status"] == "withheld" else 0)
 
 

@@ -46,6 +46,10 @@ def at(day, clock="10:00:00"):
     return f"{day}T{clock}Z"
 
 
+def amount(value, unit):
+    return f"{value}{'' if unit in ('', '%') else ' '}{unit}"
+
+
 def years_before(day, years):
     return day.replace(year=day.year - years)
 
@@ -190,8 +194,8 @@ def make_twins(q, words):
 
     if lab:
         unit = words["lab"][2]
-        add(f"result is {just_in} {unit}", "result", True, labs=(test(value=just_in),))
-        add(f"result is {just_out} {unit}", "result", False, labs=(test(value=just_out),))
+        add(f"result is {amount(just_in, unit)}", "result", True, labs=(test(value=just_in),))
+        add(f"result is {amount(just_out, unit)}", "result", False, labs=(test(value=just_out),))
         add("matching value, but from another test", "result", False, labs=(test(code="other_lab"),))
         first, *later = sorted(days_apart, reverse=side < 0)
         add("one match, then only normal results", "result", True, labs=(test(first, just_in), *(test(days, clear_no) for days in later)))
@@ -230,9 +234,9 @@ def make_twins(q, words):
                         continue
                     converted = value * r["times"] + r["plus"]
                     passes = {"above": converted > float(limit), "at_least": converted >= float(limit), "below": converted < float(limit)}[kind]
-                    add(f"result is {value} {r['from']} ({converted:.2f} {unit})", "result", passes, labs=(test(value=value, unit=r["from"]),))
+                    add(f"result is {amount(value, r['from'])}, which is {amount(round(converted, 2), unit)}", "result", passes, labs=(test(value=value, unit=r["from"]),))
         if lab["code"] in rules["possible_range"]:
-            add(f"result is {high * 3} {unit}, which nobody survives", "bad input", False, set_aside={"result is impossible": 1}, labs=(test(value=high * 3),))
+            add(f"result is {amount(high * 3, unit)}, which nobody survives", "bad input", False, set_aside={"result is impossible": 1}, labs=(test(value=high * 3),))
 
     rows = len(textbook.diagnoses) + len(textbook.drugs) + len(textbook.labs)
     add("not in patients.csv", "bad input", False, set_aside={"unknown patient": rows}, in_patients_file=False)
