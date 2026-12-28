@@ -7,14 +7,16 @@ import json
 from pathlib import Path
 
 from .drugs import make_drug_table
+from .load import insert
+from .question import VALID_CODE
 
 UNITS_FILE = Path(__file__).parent.parent / "units.json"
 
-MACROS = """
+MACROS = f"""
 CREATE OR REPLACE MACRO tidy(t) AS
     CASE WHEN lower(trim(t)) IN ('', 'null', 'na', 'n/a', 'none', 'nan') THEN NULL ELSE trim(t) END;
 CREATE OR REPLACE MACRO valid_code(t) AS
-    CASE WHEN regexp_full_match(trim(t), '[0-9]{1,18}|[0-9]{1,7}-[0-9]|[A-Z]{3,5}') THEN trim(t) END;
+    CASE WHEN regexp_full_match(trim(t), '{VALID_CODE}') THEN trim(t) END;
 CREATE OR REPLACE MACRO years_between(born, day) AS
     year(day) - year(born) - CASE WHEN (month(day), day(day)) < (month(born), day(born)) THEN 1 ELSE 0 END;
 """
@@ -31,13 +33,13 @@ CREATE OR REPLACE MACRO real_day(t) AS
 
     "people": """
 CREATE OR REPLACE TABLE people AS
-SELECT line, patient, born, CASE WHEN died >= born OR born IS NULL THEN died END AS died, sex, race,
+SELECT line, patient, born, CASE WHEN died >= born OR born IS NULL THEN died END AS died, sex,
     CASE WHEN copy > 1        THEN 'repeated row'
          WHEN patient IS NULL THEN 'patient ID is blank'
          WHEN turn > 1        THEN 'patient ID is used twice'
     END AS problem
 FROM (SELECT line, tidy(Id) AS patient, real_day(BIRTHDATE) AS born, real_day(DEATHDATE) AS died,
-             upper(tidy(GENDER)) AS sex, lower(tidy(RACE)) AS race,
+             upper(tidy(GENDER)) AS sex,
              row_number() OVER (PARTITION BY {columns} ORDER BY line) AS copy,
              row_number() OVER (PARTITION BY tidy(Id) ORDER BY line) AS turn
       FROM raw_patients)""",
@@ -125,10 +127,9 @@ def make_unit_tables(db):
     rows = [("any", old, new, 1, 0, -1e300, 1e300) for old, new in rules["same_unit_different_spelling"].items()]
     rows += [(r["code"], r["from"], r["to"], r["times"], r["plus"], r.get("at_least", -1e300), r.get("below", 1e300))
              for r in rules["convert"]]
-    db.executemany("INSERT INTO unit_rules VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
-    db.executemany("INSERT INTO fixed_units VALUES (?, ?)", list(rules["standard_unit"].items()))
-    db.executemany("INSERT INTO possible_range VALUES (?, ?, ?)",
-                   [(code, low, high) for code, (low, high) in rules["possible_range"].items()])
+    insert(db, "unit_rules", rows)
+    insert(db, "fixed_units", rules["standard_unit"].items())
+    insert(db, "possible_range", [(code, low, high) for code, (low, high) in rules["possible_range"].items()])
 
 
 def all_columns(db, table):

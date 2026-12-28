@@ -10,6 +10,8 @@ import re
 import secrets
 from pathlib import Path
 
+from .load import sql_text
+
 SMALLEST_GROUP = 10      # nothing about fewer patients than this is ever released
 
 STEPS = {
@@ -17,7 +19,7 @@ STEPS = {
     # Anyone over 90 is stored as 90, because very old patients are few and easy to recognise.
     "private_patients": """
 CREATE OR REPLACE TABLE p_patients AS
-SELECT patient_id, sex, race, died IS NOT NULL AS died
+SELECT patient_id, sex
 FROM people JOIN ids USING (patient) WHERE problem IS NULL""",
 
     "private_diagnoses": """
@@ -45,6 +47,7 @@ def secret_key(path):
     path = Path(path)
     if not path.exists():
         path.write_text(secrets.token_hex(32), encoding="ascii")
+        path.chmod(0o600)      # only this user may read it
     return path.read_text(encoding="ascii").strip().encode()
 
 
@@ -72,7 +75,7 @@ def make_id_tables(db, key, temp):
         with open(path, "w", newline="", encoding="utf-8") as file:
             csv.writer(file, quoting=csv.QUOTE_ALL).writerows(rows)
         types = {c: "INTEGER" if c == "days_back" else "VARCHAR" for c in columns.strip("()").split(", ")}
-        db.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM read_csv('{path.as_posix()}', header = false, auto_detect = false, quote = '\"', columns = {types})")
+        db.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM read_csv({sql_text(path.as_posix())}, header = false, auto_detect = false, quote = '\"', columns = {types})")
         path.unlink()
 
 
@@ -92,7 +95,7 @@ def hide_rare_text(db):
 
 def write_store(db, path):
     """Write the finished tables to the file researchers query, in an order that says nothing about the original files."""
-    db.execute(f"ATTACH '{Path(path).as_posix()}' AS store")
+    db.execute(f"ATTACH {sql_text(path)} AS store")
     for table in TABLES:
         order = "patient_id" if table == "patients" else "patient_id, day"
         db.execute(f"CREATE TABLE store.{table} AS SELECT * FROM p_{table} ORDER BY {order}")
@@ -124,7 +127,7 @@ def find_leaks(details, texts):
 
 def texts_in_store(db, path):
     """Every different piece of text in the finished store."""
-    db.execute(f"ATTACH '{Path(path).as_posix()}' AS check_store (READ_ONLY)")
+    db.execute(f"ATTACH {sql_text(path)} AS check_store (READ_ONLY)")
     columns = db.execute("""SELECT table_name, column_name FROM information_schema.columns
         WHERE table_catalog = 'check_store' AND data_type = 'VARCHAR'""").fetchall()
     texts = [row[0] for table, column in columns

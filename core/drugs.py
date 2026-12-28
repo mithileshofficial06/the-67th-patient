@@ -5,6 +5,8 @@
 """
 import re
 
+from .load import insert
+
 # Products sold under a brand name only. The description never says what is inside.
 BRANDS = {
     "camila": "norethindrone", "errin": "norethindrone", "jolivette": "norethindrone",
@@ -51,5 +53,4 @@ def make_drug_table(db):
     """One generic name for every description that appears in the prescriptions."""
     descriptions = [row[0] for row in db.execute("SELECT DISTINCT DESCRIPTION FROM raw_medications").fetchall()]
     db.execute("CREATE OR REPLACE TABLE drug_names (description VARCHAR, drug VARCHAR)")
-    if descriptions:
-        db.executemany("INSERT INTO drug_names VALUES (?, ?)", [(d, generic_name(d)) for d in descriptions])
+    insert(db, "drug_names", [(d, generic_name(d)) for d in descriptions])
