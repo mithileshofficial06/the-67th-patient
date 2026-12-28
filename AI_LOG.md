@@ -1,6 +1,6 @@
 # AI log
 
-I used Claude (Opus) as a coding partner. It wrote most of the code, the tests, the page and the texts. The idea came out of our discussion: I asked for something no other team would have, Claude suggested hidden patients with known answers, a second AI (GPT) criticised it, and I decided to build it. The name is mine.
+I used Claude (Opus) as a coding partner. It wrote most of the code, the tests, the page, the scripts that draw the pictures on it, and the texts. The idea came out of our discussion: I asked for something no other team would have, Claude suggested hidden patients with known answers, a second AI (GPT) criticised it, and I decided to build it. The name is mine.
 
 This is what the AI got wrong, and how it came out. All times are 28 December 2026, India time.
 
@@ -17,5 +17,6 @@ This is what the AI got wrong, and how it came out. All times are 28 December 20
 | 12:31 | It had picked the planted bugs itself, so catching them all proved little | A script changed the SQL in 186 small ways. The twins missed 11 | New twins, and a check of every twin's dates and ages. Four small changes are still missed. None of them alters the answer |
 | 13:06 | Its report said that no result had a blank unit. It had only looked at results that are numbers. The official file has 51,831 blank units, all on text results | Counting every blank in the raw files, after reading the brief once more | Every kind of blank is counted, and each run prints what every rule did |
 | 13:08 | Its leak check would have blocked a hospital where one patient is called Brown and ten samples are brown | The same review | A word that ten patients share is not personal |
+| 13:51 | Its rule that keeps the hospital data out of the repository, `data/`, also kept out the folder with the page's saved runs. Nobody else could have built the page | Checking the list of ignored files before a commit | The rule names the hospital folder only |
 
 The pattern: the AI was fast, and when it was wrong, the result still looked right. That is the reason for this project.

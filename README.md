@@ -6,6 +6,8 @@ On the official data, 66 patients match the research question. We broke the pipe
 
 So before anything is cleaned, the program slips its own patients in between the real ones. We call them twins. Two twins are the same except for one detail: one turns 18 on the day she starts metformin, the other is one day younger. We know who must be counted because we made them. They go through every step a real patient goes through. If a single twin comes out wrong or goes missing, the answer is blocked.
 
+![The page of the project: the number 66 is sewn into a green surgical drape, and a pink wristband with the number 67 is sticking out from the corner](docs/page.jpg)
+
 The name comes from the official data: 66 patients match, and the 67th is whoever should not be there. Nothing in the code depends on either number.
 
 ## Run it
@@ -29,6 +31,12 @@ The folder needs `patients.csv`, `conditions.csv`, `medications.csv` and `observ
 | `python -m pytest` | runs the tests |
 
 A run on the official data takes about half a minute on a laptop and writes four things to `out/`: `store.duckdb` (the clean private tables), `report.json` (what happened), `set_aside.csv` (every row that was not used, with its line number and the reason) and, after `--break all`, `bugs.json`.
+
+## The page
+
+`--serve` opens it. It follows one made-up patient through all five steps, lets you plant any of the 23 mistakes and see who gives it away, shows 12 bad rows with the reason for each, and asks the query API your own question. The finished page is in `page/`, so you need no Node to see it.
+
+The source is in `web/` (Next.js and TypeScript). Headings and answers are sewn stitch by stitch in the browser (`web/lib/thread.ts`). The wristbands, the needle, the press studs, the steel dish and the cloth are our own pictures, made by the scripts in `web/art/`. What the page shows when no server is running was saved from real runs by `web/data/save.py`.
 
 ## How it works
 
