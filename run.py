@@ -12,7 +12,7 @@ from pathlib import Path
 
 from core import pipeline, private
 from core.load import FolderError
-from core.question import QuestionError
+from core.question import QuestionError, read_question
 
 HERE = Path(__file__).parent
 
@@ -65,18 +65,19 @@ def main():
     parser.add_argument("--break", dest="bug", metavar="BUG", help="plant one bug, or 'all'")
     parser.add_argument("--serve", action="store_true", help="open the query page after the run")
     args = parser.parse_args()
+    sys.stdout.reconfigure(errors="replace")      # some Windows consoles cannot print every letter
     key = private.secret_key(HERE / "secret.key")
     try:
-        q = json.loads(args.question.read_text(encoding="utf-8"))
+        q = read_question(args.question)
         if args.bug:
             return show_bugs(args.folder, q, key, args.bug, args.out)
         report = pipeline.run(args.folder, args.out, q, key)
-    except (FolderError, QuestionError, FileNotFoundError) as error:
+    except (FolderError, QuestionError) as error:
         sys.exit(f"Cannot run: {error}")
     show(report)
     if args.serve:
         from core.api import serve
-        serve(args.out)
+        serve(args.out, key)
     sys.exit(1 if report["status"] == "withheld" else 0)
 
 

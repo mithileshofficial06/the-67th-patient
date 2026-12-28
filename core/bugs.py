@@ -4,7 +4,7 @@ We use them to test the twins: a check that never fails proves nothing, so every
 """
 from dataclasses import dataclass
 
-from .question import number, threshold
+from .question import WHEN, threshold
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ def make_bugs(q, words):
     plain_day = "try_cast(left(tidy(t), 10) AS DATE)"
 
     if "at_least" in q.get("age_on_day_one", {}):
-        limit = number(q["age_on_day_one"]["at_least"])
+        limit = q["age_on_day_one"]["at_least"]
         rule = f"s.age_on_day_one >= {limit}"
         add("age", "forgets the age rule", ("matches", rule, "true"))
         add("age-year", "works out age from the year only", ("private_prescriptions", "years_between(born, day)", "(year(day) - year(born))"))
@@ -47,7 +47,7 @@ def make_bugs(q, words):
     if "lab" in q:
         lab, (_, sign, limit) = q["lab"], threshold(q["lab"])
         value = f"r.value {sign} {limit}"
-        timing = {"after day one": "r.day > s.day_one", "before day one": "r.day < s.day_one"}.get(lab.get("when"))
+        timing = WHEN[lab["when"]]
         found = f"r.patient_id = p.patient_id AND r.code = '{lab['code']}' AND {value}" + (f" AND {timing}" if timing else "")
         test = f"EXISTS (SELECT 1 FROM p_results r WHERE {found})"
         rest = found.replace(f" AND {value}", "")

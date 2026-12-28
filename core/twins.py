@@ -7,9 +7,9 @@ we made the patient, not because we ran any code.
 The twins are mixed into the raw files, so they go through every step a real patient does. They get new random IDs on
 every run, and no other module knows which patients are twins.
 """
-import csv
 import json
 import random
+import re
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field, replace
@@ -18,7 +18,8 @@ from decimal import Decimal
 
 from .clean import UNITS_FILE
 from .drugs import generic_name
-from .load import read_header
+from .load import read_header, read_rows
+from .question import VALID_CODE, QuestionError, threshold
 
 DAY_ONE = date(2010, 6, 15)      # the day the twins start the drug
 
@@ -47,41 +48,51 @@ def years_before(day, years):
 
 
 def borrow_words(folder, q):
-    """Copy the folder's own spelling for the drug, diagnosis and lab test, so the twins look like real rows."""
-    words = {"drug": ("0", f"{q.get('first_drug', 'none')} 500 MG Oral Tablet"), "other_drug": ("1", "Zinc 10 MG Oral Tablet"),
-             "diagnosis": (str(q.get("diagnosis", "")), "Diagnosis"), "other_diagnosis": ("10509002", "Acute bronchitis"),
-             "lab": (str(q.get("lab", {}).get("code", "")), "Lab test", q.get("lab", {}).get("unit", "")),
-             "other_lab": ("9999-9", "Another test", q.get("lab", {}).get("unit", ""))}
+    """Copy the folder's own spelling for the drug, diagnosis and lab test, so the twins look like real rows.
 
-    def rows(name):
-        with open(folder / f"{name}.csv", encoding="utf-8-sig", newline="", errors="replace") as file:
-            yield from csv.DictReader(file)
+    Anything the folder does not have gets a simple stand-in.
+    """
+    def other_than(wanted, *choices):
+        return next(choice for choice in choices if wanted not in (choice[0], generic_name(choice[1])))
+
+    lab = q.get("lab", {"code": "", "when": "any day"})
+    words = {
+        "drug": ("0", f"{q.get('first_drug', 'none')} 500 MG Oral Tablet"),
+        "other_drug": other_than(q.get("first_drug"), ("1", "Zinc 10 MG Oral Tablet"), ("2", "Aspirin 81 MG Oral Tablet")),
+        "diagnosis": (q.get("diagnosis", ""), "Diagnosis"),
+        "other_diagnosis": other_than(q.get("diagnosis"), ("10509002", "Acute bronchitis"), ("38341003", "Hypertension")),
+        "lab": (lab["code"], "Lab test", lab.get("unit", "")),
+        "other_lab": other_than(lab["code"], ("9999-9", "Another test"), ("9998-1", "Another test")) + (lab.get("unit", ""),),
+        "decimals": 1,      # how finely the lab writes its results
+    }
 
     if "first_drug" in q:
-        wanted, needed = q["first_drug"].lower(), {"drug", "other_drug"}
-        for row in rows("medications"):
+        needed = {"drug", "other_drug"}
+        for row in read_rows(folder / "medications.csv"):
             name = generic_name(row["DESCRIPTION"])
-            kind = "drug" if name == wanted else "other_drug" if name and wanted not in name else None
+            kind = "drug" if name == q["first_drug"] else "other_drug" if name and q["first_drug"] not in name else None
             if kind in needed:
                 words[kind] = (row["CODE"], row["DESCRIPTION"])
                 needed.discard(kind)
             if not needed:
                 break
     if "diagnosis" in q:
-        names = {row["CODE"]: row["DESCRIPTION"] for row in rows("conditions") if row["CODE"]}
-        words["diagnosis"] = (words["diagnosis"][0], names.get(words["diagnosis"][0], "Diagnosis"))
+        names = {row["CODE"].strip(): row["DESCRIPTION"] for row in read_rows(folder / "conditions.csv")
+                 if re.fullmatch(VALID_CODE, row["CODE"].strip())}
+        words["diagnosis"] = (q["diagnosis"], names.pop(q["diagnosis"], "Diagnosis"))
         stem = words["diagnosis"][1].lower()
-        alike = sorted((c for c, n in names.items() if c != words["diagnosis"][0] and stem in n.lower()), key=lambda c: len(names[c]))
+        alike = sorted((c for c, name in names.items() if stem in name.lower()), key=lambda c: len(names[c]))
         if alike:
             words["other_diagnosis"] = (alike[0], names[alike[0]])
     if "lab" in q:
         needed = {"lab", "other_lab"}
-        for number, row in enumerate(rows("observations")):
-            if row["CODE"] == words["lab"][0]:
-                if "lab" in needed:
-                    words["lab"] = (row["CODE"], row["DESCRIPTION"], q["lab"].get("unit") or row["UNITS"])
+        for number, row in enumerate(read_rows(folder / "observations.csv")):
+            if row["CODE"].strip() == lab["code"]:
+                if "lab" in needed and re.fullmatch(r"-?\d+(\.\d+)?", row["VALUE"].strip()):
+                    words["lab"] = (lab["code"], row["DESCRIPTION"], lab.get("unit") or row["UNITS"])
+                    words["decimals"] = min(4, len(row["VALUE"].strip().partition(".")[2]))
                     needed.discard("lab")
-            elif "other_lab" in needed and row["TYPE"] == "numeric" and row["UNITS"] == words["lab"][2]:
+            elif "other_lab" in needed and row["TYPE"] == "numeric" and row["UNITS"] == words["lab"][2] and re.fullmatch(VALID_CODE, row["CODE"]):
                 words["other_lab"] = (row["CODE"], row["DESCRIPTION"], row["UNITS"])
                 needed.discard("other_lab")
             if not needed or number > 400_000:
@@ -93,7 +104,7 @@ def make_twins(q, words):
     """All the twins for one question."""
     age_rule = q.get("age_on_day_one", {})
     lowest, highest = age_rule.get("at_least"), age_rule.get("below")
-    usual_age = (lowest + highest) // 2 if lowest and highest else lowest + 20 if lowest else highest - 5 if highest else 40
+    usual_age = (lowest + highest) // 2 if lowest and highest else lowest + 5 if lowest else highest // 2 if highest else 40
     twins = []
 
     def add(name, rule, counted, like=None, **details):
@@ -105,13 +116,17 @@ def make_twins(q, words):
 
     lab = q.get("lab")
     if lab:
-        kind = next(k for k in ("above", "at_least", "below") if k in lab)
-        limit = Decimal(str(lab[kind]))
-        step = Decimal(1).scaleb(min(limit.as_tuple().exponent, 0))
+        kind, _, limit = threshold(lab)
+        limit = Decimal(str(limit))
+        step = Decimal(1).scaleb(min(limit.as_tuple().exponent, -words["decimals"]))      # the smallest difference two results can have
         up = -1 if kind == "below" else 1
         just_in, just_out = (limit, limit - step) if kind == "at_least" else (limit + up * step, limit)
-        clear_yes, clear_no = limit + up * 20 * step, limit - up * 20 * step
-        when = lab.get("when", "any day")
+        rules = json.loads(UNITS_FILE.read_text(encoding="utf-8"))
+        low, high = rules["possible_range"].get(lab["code"], (-10**12, 10**12))
+        if not (low <= just_in <= high and low <= just_out <= high):
+            raise QuestionError(f"{words['lab'][1]} goes from {low} to {high} (units.json), so {limit} is not a useful limit")
+        clear_yes, clear_no = (min(max(limit + side * 20 * step, low), high) for side in (up, -up))
+        when = lab["when"]
         side = -1 if when == "before day one" else 1
 
         def test(days=90, value=clear_yes, clock="10:00:00", unit=None, code="lab", day=None):
@@ -186,16 +201,16 @@ def make_twins(q, words):
         name_in_note = (at(DAY_ONE), "72166-2", "Note", "Spoke to {name}, SSN {ssn}", "", "text")
         add("own name and SSN typed into a note", "bad input", True, labs=(test(), name_in_note))
 
-        rules = json.loads(UNITS_FILE.read_text(encoding="utf-8"))
         for r in rules["convert"]:
-            if r["code"] == words["lab"][0] and r["to"] == unit and r["times"] != 1:
-                low = int((float(limit) - r["plus"]) / r["times"])        # the last whole number below the limit
-                for value in (low, low + 1):
+            if r["code"] == lab["code"] and r["to"] == unit and r["times"] != 1:
+                below = int((float(limit) - r["plus"]) / r["times"])        # the last whole number below the limit
+                for value in (below, below + 1):
+                    if not r.get("at_least", value) <= value < r.get("below", value + 1):
+                        continue
                     converted = value * r["times"] + r["plus"]
                     passes = {"above": converted > float(limit), "at_least": converted >= float(limit), "below": converted < float(limit)}[kind]
                     add(f"result is {value} {r['from']} ({converted:.2f} {unit})", "result", passes, labs=(test(value=value, unit=r["from"]),))
-        if words["lab"][0] in rules["possible_range"]:
-            low, high = rules["possible_range"][words["lab"][0]]
+        if lab["code"] in rules["possible_range"]:
             add(f"result is {high * 3} {unit}, which nobody survives", "bad input", False, set_aside={"result is impossible": 1}, labs=(test(value=high * 3),))
 
     missing = len(textbook.diagnoses) + len(textbook.drugs) + len(textbook.labs)

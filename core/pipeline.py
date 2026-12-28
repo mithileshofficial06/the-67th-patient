@@ -12,8 +12,8 @@ import duckdb
 
 from . import clean, private
 from .bugs import make_bugs, plant
-from .load import load
-from .question import question_steps
+from .load import NEEDED, insert, load
+from .question import check, question_steps
 from .twins import borrow_words, check_twins, make_twins, twin_rows
 
 FILES = {"patients": "people", "conditions": "diagnoses", "medications": "prescriptions", "observations": "results"}
@@ -22,6 +22,7 @@ FILES = {"patients": "people", "conditions": "diagnoses", "medications": "prescr
 @contextmanager
 def work_space(folder, q, key):
     """Load the folder with the twins mixed in. Everything here is private and is deleted afterwards."""
+    q = check(q)
     temp = Path(tempfile.mkdtemp(prefix="patient67-"))
     db = duckdb.connect(config={"temp_directory": str(temp / "spill")})      # in memory, so raw data never reaches a database file
     try:
@@ -32,7 +33,7 @@ def work_space(folder, q, key):
         clean.prepare(db)
         private.make_id_tables(db, key, temp)
         db.execute("CREATE TABLE twin_ids (patient VARCHAR)")
-        db.executemany("INSERT INTO twin_ids VALUES (?)", [[twin.real_id] for twin in twins])
+        insert(db, "twin_ids", [(twin.real_id,) for twin in twins])
         yield {"db": db, "q": q, "folder": folder, "words": words, "twins": twins, "rows": rows,
                "twin_rows": {name: len(found) for name, found in extra.items()}, "bugs": make_bugs(q, words), "redo_from": 0}
     finally:
@@ -54,8 +55,7 @@ def run_steps(work, bug=None):
     work["redo_from"] = first if bug else len(steps)
     # every row that was left out, with its reason. The patient column is only used to check the twins.
     parts = [f"SELECT '{name}.csv' AS file, line, patient, problem FROM {table} WHERE problem IS NOT NULL" for name, table in FILES.items()]
-    parts += [f"""SELECT DISTINCT '{name}.csv', try_cast(split_part(csv_line, ',', 1) AS BIGINT), NULL, 'row cannot be read'
-                  FROM broken_{name}""" for name in FILES]
+    parts.append("SELECT file, line, NULL, 'row cannot be read' FROM unreadable")
     db.execute("CREATE OR REPLACE TABLE set_aside AS " + " UNION ALL ".join(parts))
 
 
@@ -84,6 +84,15 @@ def judge(work, bug=None):
         problems.append(f"{should_add} twins should raise the count by {should_add}, but it rose by {everyone - real}")
     problems += [f"{b['file']}: {b['lost']:,} rows went missing" for b in check_books(work) if b["lost"]]
     return {"count": real, "twins": twins, "problems": problems}
+
+
+def test_question(q, key):
+    """Ask a question in an empty hospital where only the twins live. Returns the checks and everything that went wrong."""
+    with tempfile.TemporaryDirectory(prefix="patient67-") as folder:
+        for name, columns in NEEDED.items():
+            (Path(folder) / f"{name}.csv").write_text(",".join(columns) + "\n", encoding="utf-8")
+        with work_space(Path(folder), q, key) as work:
+            return judge(work)
 
 
 def take_twins_out(work):
