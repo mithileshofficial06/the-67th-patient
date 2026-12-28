@@ -1,14 +1,34 @@
 # The 67th Patient
 
+[![tests](https://github.com/mithileshofficial06/the-67th-patient/actions/workflows/tests.yml/badge.svg)](https://github.com/mithileshofficial06/the-67th-patient/actions/workflows/tests.yml)
+
 A clinical data pipeline that hides made-up patients in every run, and shows no answer if one of them comes out wrong.
 
 On the official data, 66 patients match the research question. We broke the pipeline on purpose in 23 ways, and **14 of the broken versions still printed 66**. A right number does not prove that the code is right.
 
 So before anything is cleaned, the program slips its own patients in between the real ones. We call them twins. Two twins are the same except for one detail: one turns 18 on the day she starts metformin, the other is one day younger. We know who must be counted because we made them. They go through every step a real patient goes through. If a single twin comes out wrong or goes missing, the answer is blocked.
 
-![The page of the project: the question on top, the number 66 sewn into a green surgical drape, and a pink wristband with the number 67 coming in from the side](docs/page.jpg)
+[![The page of the project: the question on top, the number 66 sewn into a green surgical drape, and a pink wristband with the number 67 coming in from the side](docs/page.jpg)](https://mithileshofficial06.github.io/the-67th-patient/)
+
+**[See the page](https://mithileshofficial06.github.io/the-67th-patient/)**, with nothing to install. It shows a saved run on the official data.
 
 The name comes from the official data: 66 patients match, and the 67th is whoever should not be there. Nothing in the code depends on either number.
+
+## What the brief asks for, and where it is
+
+| Asked for | Here |
+|---|---|
+| The research question | **66 patients.** A second count in plain Python, which shares no code with the pipeline, says the same |
+| One command for any folder | `python run.py folder`. The question is in `question.json`. There is no patient ID and no answer in the pipeline |
+| Every row that is not used, with the reason | `out/set_aside.csv`, and a summary on the screen |
+| Cleaning rules, why, and how many rows | [The rules](#the-rules-and-how-many-rows-they-touched) |
+| Made-up IDs, nothing personal in any output | [Privacy](#privacy) |
+| Counts by diagnosis, lab value or drug, refused under 10 | [The query API](#the-query-api) |
+| Several questions that together reveal one person | [What can happen, and what we would do](#how-several-questions-together-can-still-reveal-one-person) |
+| Three bad inputs of our own | [More than 30](#bad-input), and 23 mistakes in our own code |
+| Bonus: moving the dates | Done. The answer is counted on the moved dates and stays the same |
+| Bonus: a feature of our own | The hidden twins, and [where the idea came from](#the-idea) |
+| Design, limits, what we left out, AI log | [One page](docs/one-page.pdf). More in [Limits](#limits), [What we left out](#what-we-left-out) and [AI_LOG.md](AI_LOG.md) |
 
 ## Run it
 
@@ -28,6 +48,7 @@ The folder needs `patients.csv`, `conditions.csv`, `medications.csv` and `observ
 | `python run.py folder --break age` | plants one bug and shows who catches it |
 | `python run.py folder --break all` | plants all 23, one at a time |
 | `python run.py folder --question my.json` | answers another question |
+| `python run.py folder --show-small` | for a small test folder: also shows a number under 10, on your screen and in no file |
 | `python -m pytest` | runs the tests |
 
 A run on the official data takes about half a minute on a laptop and writes four things to `out/`: `store.duckdb` (the clean private tables), `report.json` (what happened), `set_aside.csv` (every row that was not used, with its line number and the reason) and, after `--break all`, `bugs.json`.
@@ -44,7 +65,7 @@ The source is in `web/` (Next.js and TypeScript). Headings and answers are sewn 
 2. **Clean** (`core/clean.py`). One SQL statement per step. No row is deleted: a row that cannot be used gets a reason.
 3. **Hide** (`core/private.py`). Made-up IDs, moved dates, no personal columns.
 4. **Count** (`core/question.py`). Turns `question.json` into SQL.
-5. **Check** (`core/pipeline.py`). Every twin must come out right. Every row that went in must come out, kept or set aside. No personal detail may be in the output. Only then is anything written.
+5. **Check** (`core/pipeline.py`). Every twin must come out right. Every row that went in must come out, kept or set aside. No personal detail may be in the output. If one check fails, nothing stays in `out/` but a report that says why.
 
 `core/twins.py` makes the twins, `core/bugs.py` holds the planted bugs and `core/api.py` is the query API.
 
@@ -54,9 +75,9 @@ Every run prints these counts. The ones here are for the official data.
 
 | Rule | Why | Rows |
 |---|---|---|
-| A date is the calendar day as written | Moving the times to a local time zone pushes evening tests into the next day, and that changes who counts | 1,850,370 |
+| A date is the calendar day as written | Moving the times to a local time zone pushes evening tests into the next day, and that can change who counts | 1,850,370 |
 | Every drug gets its generic name | 164 descriptions become 131 names. Brand names have their own list in `core/drugs.py` | 371,210 |
-| Every lab test gets one unit | The rules are in `units.json`, each with its reason. Globulin labelled g/L held values of 2 to 4, which are g/dL | 27,443 |
+| Every lab test gets one unit | The rules are in `units.json`, each with its reason. Globulin labelled g/L held values of 2 to 3.5, which are g/dL | 27,443 |
 | The second copy of a repeated row is set aside | Every column has to be the same | 1,249 |
 | A stop date before the start date is cleared | The start is still true, so the row stays | 70 |
 | A blank stop date means the patient is still taking the drug | Leaving these rows out would lose people who never stopped | 11,819 |
@@ -147,11 +168,12 @@ To see most of them at once, run the sample hospital (`python tests/hospital.py 
 
 `tests/test_bad_files.py` has 21 kinds of bad rows and 6 kinds of rows that cannot be read. An old answer is always deleted before a new run starts.
 
-## How we know the twins work
+## How we know it works
 
-- **23 planted bugs**: all blocked, on the official data and for a second question that turns every rule around.
+- **Other folders**: `python tests/other_folders.py folder` picks 30 to 3,000 patients at random, gives them new IDs and counts them twice, with the pipeline and with plain Python. The two agree on ten such folders, and on all 3,539 patients under new IDs.
+- **23 planted bugs**: all blocked on the official data. On a small test hospital they are all blocked too, also for a second question that turns every rule around.
 - **185 changes made by a script**: it swaps every operator, condition and function in the SQL and takes out every cleaning rule, one at a time. 130 were blocked, 34 made no difference to any output, 17 were not valid SQL and 4 were missed. None of those 4 altered the answer.
-- **A second counter in plain Python**, with no SQL and none of our code: it agrees with the pipeline on 20 random questions about 400 messy patients.
+- **20 random questions about 400 messy patients**: a second counter in plain Python, with no SQL and none of our code, gets the same numbers.
 - **No false alarms**: 15 other questions, from "HbA1c above 9" to "started insulin before 3", keep the twins quiet.
 
 ## Limits
@@ -159,7 +181,7 @@ To see most of them at once, run the sample hospital (`python tests/hospital.py 
 - The twins test what their question uses. A mistake in a lab test nobody asks about can go unnoticed.
 - They show that the code follows the rules we wrote down. They cannot show that the rules are the right ones.
 - The clean tables are safer than the originals, not anonymous. Someone who knows several facts about a patient may still recognise the pattern. They should stay inside the hospital.
-- The brand names and the unit rules cover the official data. A new brand or unit is reported, not guessed.
+- The brand names and the unit rules cover the official data. A result in a new unit is set aside and reported. A new brand name stays as it is, so a question about the drug inside misses it until the name is added to `core/drugs.py`.
 
 ## What we left out
 
