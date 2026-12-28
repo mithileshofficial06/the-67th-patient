@@ -169,11 +169,11 @@ export function Journey({ report }: { report: Report }) {
         </div>
 
         <div className="mt-[4.5svh] grid gap-x-[5vw] gap-y-4 lg:grid-cols-[minmax(0,66fr)_minmax(0,29fr)]">
-          <div className="min-h-[29svh]">
+          <div className="min-h-[24svh] lg:min-h-[29svh]">
             <Stitched text={step.title} pink={turned} oneLine seconds={0.8} className="text-[clamp(3.2rem,min(9.5vw,18svh),12rem)] leading-none" />
             <p key={at} className="appear mt-3 max-w-[58ch] text-lg leading-snug text-mint sm:text-xl lg:text-[min(1.65rem,3svh)]">{step.text}</p>
           </div>
-          <div>
+          <div className="relative">
             <dl key={at} className="appear flex flex-wrap content-start gap-x-8 gap-y-3 lg:block lg:space-y-4 lg:pt-3">
               {step.facts.map(([number, words]) => (
                 <div key={words} className="lg:flex lg:items-baseline lg:gap-4">
@@ -186,7 +186,7 @@ export function Journey({ report }: { report: Report }) {
               {turned ? <a className="tag" href="#twins">Meet the others</a> : <button className="tag cursor-pointer" onClick={() => go(at + 1)}>Next: {all[at + 1].name}</button>}
               {at === 0 && <span className="flex items-center gap-2 text-lg text-mint">or keep scrolling <Down /></span>}
             </p>
-            {at === 0 && <p className="-mt-11 flex items-center justify-end gap-2 text-mint lg:hidden">Keep scrolling <Down /></p>}
+            {at === 0 && <p className="absolute right-0 bottom-2 flex items-center gap-2 text-mint lg:hidden">Keep scrolling <Down /></p>}
           </div>
         </div>
 
