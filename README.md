@@ -117,10 +117,10 @@ It gives back a count and nothing else. Under 10 patients it refuses, and nine p
 
 Every single answer covers at least 10 people. Two answers can still be subtracted.
 
-1. How many patients with diabetes had an HbA1c above 8.9? Say the answer is 41.
-2. How many had one above 9.0? Say 40.
+1. How many patients with diabetes had an HbA1c above 6.9? Say the answer is 41.
+2. How many had one above 7.0? Say 40.
 
-Both answers are allowed, and together they say that exactly one patient's highest result is 9.0. Moving the limit step by step reads out that patient's value. Adding a rule, such as a second diagnosis, and watching whether the count drops by one shows whether that person has the illness. Somebody who already knows one fact about a neighbour can use this to learn the next one.
+Both answers are allowed, and together they say that exactly one patient's highest result is 7.0. Moving the limit step by step reads out that patient's value. Adding a rule, such as a second diagnosis, and watching whether the count drops by one shows whether that person has the illness. Somebody who already knows one fact about a neighbour can use this to learn the next one.
 
 We tried this on our own API with the official data, and two allowed questions were enough to single out one patient. **The limit of 10 protects single answers. It does not protect a series of them.** In a real hospital we would remember what each researcher has asked and refuse a question whose group differs from an earlier one by fewer than 10 people, round the counts, and let only known researchers ask. This version does none of that.
 

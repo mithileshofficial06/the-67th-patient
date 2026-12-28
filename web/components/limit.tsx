@@ -10,7 +10,7 @@ export function Limit() {
       </p>
       <div className="mt-8 grid gap-x-[5vw] gap-y-10 lg:grid-cols-[minmax(0,54fr)_minmax(0,40fr)]">
         <dl>
-          {[["How many have diabetes and a result above 8.9?", "41", false], ["How many have diabetes and a result above 9.0?", "40", false], ["Take one from the other: exactly one patient has 9.0", "1", true]].map(([question, count, person], n) => (
+          {[["How many have diabetes and a result above 6.9?", "41", false], ["How many have diabetes and a result above 7.0?", "40", false], ["Take one from the other: exactly one patient has 7.0", "1", true]].map(([question, count, person], n) => (
             <div key={String(question)} className={`grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-6 border-cotton/40 py-3 ${person ? "border-t-4" : "border-t"}`}>
               <dt className={`text-xl leading-snug lg:text-2xl ${person ? "font-bold" : ""}`}>{question}</dt>
               <dd><Stitched as="span" text={String(count)} pink={Boolean(person)} seconds={0.9} wait={n * 1.1} oneLine className="block text-[7rem] leading-none [&_canvas]:ml-auto!" /></dd>
