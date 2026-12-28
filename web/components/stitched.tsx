@@ -9,13 +9,15 @@ type Props = {
   pink?: boolean;
   /** How long it takes to sew all of it. */
   seconds?: number;
+  /** Seconds to wait before the first stitch. */
+  wait?: number;
   className?: string;
   /** Keep everything on one line, and make it smaller if it does not fit. */
   oneLine?: boolean;
 };
 
 /** Text sewn into the drape. New text does not just appear: the old thread is pulled out first. */
-export function Stitched({ text, as: Tag = "h2", pink = false, seconds = 1.5, className = "", oneLine = false }: Props) {
+export function Stitched({ text, as: Tag = "h2", pink = false, seconds = 1.5, wait = 0, className = "", oneLine = false }: Props) {
   const box = useRef<HTMLSpanElement>(null);
   const wanted = useRef({ text, pink, seconds });
   const wake = useRef<() => void>(() => {});
@@ -28,7 +30,7 @@ export function Stitched({ text, as: Tag = "h2", pink = false, seconds = 1.5, cl
   useEffect(() => {
     const frame = box.current!, canvas = frame.querySelector("canvas")!, ctx = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let sewing: Sewing | null = null, now = wanted.current, shown = 0, seen = false, clock = 0, asked = 0, drawn = 0, gone = false;
+    let sewing: Sewing | null = null, now = wanted.current, shown = 0, seen = false, resting = wait, clock = 0, asked = 0, drawn = 0, gone = false;
 
     const lay = () => {
       const style = getComputedStyle(frame), room = frame.clientWidth || 1;
@@ -73,6 +75,11 @@ export function Stitched({ text, as: Tag = "h2", pink = false, seconds = 1.5, cl
       asked = 0;
       const passed = Math.min(50, time - (clock || time));
       clock = time;
+      if (seen && resting > 0 && !still) {
+        resting -= passed / 1000;
+        asked = requestAnimationFrame(step);
+        return;
+      }
       const changed = wanted.current.text !== now.text || wanted.current.pink !== now.pink;
       const goal = seen && !changed ? 1 : changed ? 0 : shown;
       if (still) shown = goal;
@@ -118,7 +125,7 @@ export function Stitched({ text, as: Tag = "h2", pink = false, seconds = 1.5, cl
       eyes.disconnect();
       size.disconnect();
     };
-  }, [oneLine]);
+  }, [oneLine, wait]);
 
   return (
     <Tag className={`font-tall font-extrabold ${className}`}>

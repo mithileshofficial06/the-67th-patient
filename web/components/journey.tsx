@@ -5,6 +5,7 @@ import lena from "@/data/lena.json";
 import { type Report, whole } from "@/lib/run";
 import { COTTON, drawLooseThread, drawRunningStitch } from "@/lib/thread";
 import { Band, Bars } from "./band";
+import { Changing, Counting } from "./moving";
 import { Patch } from "./sewn";
 import { Stitched } from "./stitched";
 
@@ -13,7 +14,9 @@ const { raw, clean, hidden } = lena;
 const name = `${raw.person.FIRST} ${raw.person.LAST}`;
 const daysBetween = (Date.parse(clean.result.day) - Date.parse(clean.drug.day)) / 86400000;
 
-type Field = { title: string; big: string; small: string[] };
+/** "was" is what stood there one step earlier, if the change should be seen. */
+type Words = { was: string; now: string };
+type Field = { title: string; big: string | Words; small: (string | Words)[] };
 
 const who = { title: "Patient", big: name, small: [`born ${raw.person.BIRTHDATE}, SSN ${raw.person.SSN}`, raw.person.ADDRESS] };
 const illness = { title: "Illness", big: raw.diagnosis.DESCRIPTION, small: [`code ${raw.diagnosis.CODE}`, raw.diagnosis.START] };
@@ -26,6 +29,14 @@ const hiddenFields: Field[] = [
   { ...cleanTest, small: ["HbA1c", hidden.result.day] },
 ];
 
+const hiding: Field[] = [
+  { title: "Patient", big: { was: name, now: hidden.person.patient_id }, small: hiddenFields[0].small },
+  { ...illness, small: [`code ${hidden.diagnosis.code}`, { was: raw.diagnosis.START, now: hidden.diagnosis.day }] },
+  { ...cleanDrug, small: [{ was: `from ${clean.drug.day}`, now: `from ${hidden.drug.day}` }] },
+  { ...cleanTest, small: ["HbA1c", { was: clean.result.day, now: hidden.result.day }] },
+];
+const words = (text: string | Words) => (typeof text === "string" ? text : text.now);
+
 type Step = { name: string; title: string; text: ReactNode; facts: [string, string][]; band: Field[]; notes: string[]; passed?: boolean };
 
 function steps(report: Report): Step[] {
@@ -35,38 +46,38 @@ function steps(report: Report): Step[] {
   return [
     {
       name: "Load", title: "This is Lena",
-      text: "Every row of the four files is read and gets its line number. Nothing is thrown away. This is what the files say about Lena, exactly as it was typed.",
-      facts: [[whole(sum("rows")), "rows read"], ["4", "files"]],
+      text: "She is one patient in the files of a hospital. First the program copies every row of those files, and throws nothing away. This is what they say about her, exactly as it was typed.",
+      facts: [[whole(sum("rows")), "rows copied"], ["4", "files"]],
       band: [who, illness,
         { title: "First drug", big: raw.drug.DESCRIPTION, small: [raw.drug.START] },
         { title: "Lab test", big: raw.result.DESCRIPTION, small: [`${raw.result.VALUE} ${raw.result.UNITS}`, raw.result.DATE] }],
-      notes: ["Anyone could find her with this", "", "Too long to compare", "Time of day included"],
+      notes: ["Anyone could find her with this", "", "Hard to compare", "A long name for a blood sugar test"],
     },
     {
-      name: "Clean", title: "One way to write it",
-      text: "Times become calendar days. Every drug gets its generic name, and every lab test gets one unit. A row that makes no sense is set aside with a reason.",
-      facts: [[whole(rule("generic names")), "drug names made simple"], [whole(rule("converted")), "lab results converted"], [whole(sum("rows") - sum("kept")), "rows set aside"]],
+      name: "Clean", title: "Now it is tidy",
+      text: "Hospitals write the same thing in many ways. So every drug gets one simple name, every test gets one unit, and every time becomes a plain date. A row that makes no sense is set aside, with a reason.",
+      facts: [[whole(rule("generic names")), "drug names made simple"], [whole(rule("converted")), "test results converted"], [whole(sum("rows") - sum("kept")), "rows set aside"]],
       band: [who, illness, cleanDrug, cleanTest],
-      notes: ["", "Already clean", "Dose and time are gone", "Short name, one unit"],
+      notes: ["", "Already fine", "One simple name", "Short name, one unit"],
     },
     {
       name: "Hide", title: "Nobody can find her now",
-      text: `Name, address and ID numbers become one made-up ID. All her dates move back by the same secret number of days, ${hidden.person.days_back} for her. The ${daysBetween} days between them stay ${daysBetween}.`,
-      facts: [[String(report.leaks ?? 0), "personal details left in the output"]],
-      band: hiddenFields,
-      notes: ["One made-up ID for all of this", ...Array(3).fill(`${hidden.person.days_back} days earlier`)],
+      text: `Her name, address and numbers are replaced by one made-up ID. All her dates move back by the same secret number of days, ${hidden.person.days_back} for her. So the time between two dates stays right: ${daysBetween} days are still ${daysBetween} days.`,
+      facts: [[String(report.leaks ?? 0), "personal details left at the end"]],
+      band: hiding,
+      notes: ["No name, no address", ...Array(3).fill(`${hidden.person.days_back} days earlier`)],
     },
     {
       name: "Count", title: "Does she count?",
-      text: "The research question becomes four checks. Lena passes all of them, so she counts.",
-      facts: report.answer === null ? [] : [[String(report.answer), "real patients pass all four"]],
+      text: "The question becomes four simple checks. A patient has to pass all of them. Lena does, so she counts.",
+      facts: report.answer === null ? [] : [[String(report.answer), "real patients pass too"]],
       band: hiddenFields, passed: true,
-      notes: ["18 or over on day one", "Type 2 diabetes", "Takes metformin", `Above 5.7 %, ${daysBetween} days after day one`],
+      notes: ["18 or older", "Type 2 diabetes", "Takes metformin", `Above 5.7 %, ${daysBetween} days later`],
     },
     {
       name: "Check", title: "Lena is not real",
-      text: `We made her up. That is why we know the right result: she must be counted. ${report.twins.length} patients like her hide in every run, and the steps before this one cannot tell. If one of them comes out wrong, there is no answer.`,
-      facts: [[`${right} of ${report.twins.length}`, "came out right in this run"]],
+      text: `We made her up. That is how we know the right result: she must be counted. ${report.twins.length} patients like her hide among the real ones, and the first four steps cannot tell them apart. If one of them comes out wrong, there is no answer.`,
+      facts: [[`${right} of ${report.twins.length}`, "came out right this time"]],
       band: hiddenFields, passed: true, notes: [],
     },
   ];
@@ -76,7 +87,7 @@ const LINE = 34;      // the seam runs this far below the top of its box
 const seam = (x: number) => LINE + 3 * Math.sin(x / 95);
 
 export function Journey({ report }: { report: Report }) {
-  const section = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), needle = useRef<HTMLImageElement>(null);
+  const section = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), needle = useRef<HTMLImageElement>(null), table = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const all = steps(report), step = all[at], turned = at === all.length - 1;
   const count = all.length;
@@ -126,6 +137,12 @@ export function Journey({ report }: { report: Report }) {
     };
   }, [count]);
 
+  // the thread tugs at the wristband whenever a new step begins
+  useEffect(() => {
+    if (at === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    table.current!.animate([{ translate: "-38px 0", rotate: "0.5deg" }, { translate: "10px 0", rotate: "-0.25deg", offset: 0.55 }, { translate: "0 0", rotate: "0deg" }], { duration: 760, easing: "cubic-bezier(0.25, 0.7, 0.3, 1)" });
+  }, [at]);
+
   const go = (n: number) => {
     const box = section.current!;
     scrollTo({ top: box.offsetTop + ((n + 0.5) / count) * (box.offsetHeight - innerHeight) });
@@ -156,14 +173,21 @@ export function Journey({ report }: { report: Report }) {
             <Stitched text={step.title} pink={turned} oneLine seconds={0.8} className="text-[clamp(3.2rem,min(9.5vw,18svh),12rem)] leading-none" />
             <p key={at} className="appear mt-3 max-w-[58ch] text-lg leading-snug text-mint sm:text-xl lg:text-[min(1.65rem,3svh)]">{step.text}</p>
           </div>
-          <dl key={at} className="appear flex flex-wrap content-start gap-x-8 gap-y-3 lg:block lg:space-y-4 lg:pt-3">
-            {step.facts.map(([number, words]) => (
-              <div key={words} className="lg:flex lg:items-baseline lg:gap-4">
-                <dd className="font-tall text-4xl leading-none font-extrabold whitespace-nowrap lg:text-[clamp(2.4rem,3.6vw,4.4rem)]">{number}</dd>
-                <dt className="text-base leading-tight text-mint lg:text-2xl">{words}</dt>
-              </div>
-            ))}
-          </dl>
+          <div>
+            <dl key={at} className="appear flex flex-wrap content-start gap-x-8 gap-y-3 lg:block lg:space-y-4 lg:pt-3">
+              {step.facts.map(([number, words]) => (
+                <div key={words} className="lg:flex lg:items-baseline lg:gap-4">
+                  <dd className="font-tall text-4xl leading-none font-extrabold whitespace-nowrap lg:text-[clamp(2.4rem,3.6vw,4.4rem)]"><Counting text={number} /></dd>
+                  <dt className="text-base leading-tight text-mint lg:text-2xl">{words}</dt>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 flex items-center gap-5 max-lg:hidden">
+              {turned ? <a className="tag" href="#twins">Meet the others</a> : <button className="tag cursor-pointer" onClick={() => go(at + 1)}>Next: {all[at + 1].name}</button>}
+              {at === 0 && <span className="flex items-center gap-2 text-lg text-mint">or keep scrolling <Down /></span>}
+            </p>
+            {at === 0 && <p className="-mt-11 flex items-center justify-end gap-2 text-mint lg:hidden">Keep scrolling <Down /></p>}
+          </div>
         </div>
 
         {/* on a phone the wristband is too small to read, so the same words are on a label above it */}
@@ -171,12 +195,12 @@ export function Journey({ report }: { report: Report }) {
           {step.band.map(({ title, big, small }) => (
             <div key={title} className="min-w-0">
               <p className="text-sm leading-tight font-semibold opacity-70">{title}</p>
-              <p className="text-xl leading-[1.05] font-bold break-words">{big}</p>
-              {small.map((text) => <p key={text} className="truncate leading-tight">{text}</p>)}
+              <p className="text-xl leading-[1.05] font-bold break-words">{words(big)}</p>
+              {small.map(words).map((text) => <p key={text} className="truncate leading-tight">{text}</p>)}
             </div>
           ))}
         </Patch>
-        <div className="mt-5 [perspective:2200px] max-lg:[@media(max-height:760px)]:hidden lg:mt-auto">
+        <div ref={table} className="mt-5 [perspective:2200px] max-lg:[@media(max-height:760px)]:hidden lg:mt-auto">
           <div className={`relative -mx-[3%] transition-transform duration-[1100ms] ease-[cubic-bezier(0.5,0,0.2,1)] [transform-style:preserve-3d] ${turned ? "[transform:rotateX(180deg)]" : ""}`}>
             <Band className="[backface-visibility:hidden]">
               <div className="grid h-full grid-cols-[8cqw_27cqw_17cqw_24cqw_minmax(0,1fr)] gap-x-[1.8cqw]">
@@ -187,7 +211,7 @@ export function Journey({ report }: { report: Report }) {
             <Band pink className="!absolute inset-0 [transform:rotateX(180deg)] [backface-visibility:hidden]">
               <div className="flex h-full items-center gap-[3cqw]">
                 <p className="font-tall text-[78cqh] leading-none font-extrabold whitespace-nowrap">Made up</p>
-                <p className="text-[22cqh] leading-[1.08] font-semibold text-balance">{name} never existed. We invented her, so we know the right result before the pipeline runs: count her.</p>
+                <p className="text-[22cqh] leading-[1.08] font-semibold text-balance">{name} never existed. We invented her, so we know the right result before the program starts: count her.</p>
               </div>
             </Band>
           </div>
@@ -210,6 +234,14 @@ export function Journey({ report }: { report: Report }) {
   );
 }
 
+function Down() {
+  return (
+    <svg viewBox="0 0 24 34" className="down h-7 w-5" aria-hidden>
+      <path d="M12 2v28M3 21l9 9 9-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function Tick() {
   return (
     <svg viewBox="0 0 24 20" className="mr-2 inline-block h-5 w-6 align-[-3px]" aria-label="Yes:" role="img">
@@ -219,12 +251,14 @@ function Tick() {
 }
 
 function Print({ title, big, small }: Field) {
-  const long = big.length > 30;
+  const length = words(big).length;
+  const put = (text: string | Words) => (typeof text === "string" ? text : <Changing {...text} />);
+  const move = (text: string | Words) => (typeof text === "string" ? "print" : "");
   return (
     <div className="min-w-0 self-center">
       <p className="text-[max(9px,11.5cqh)] leading-none font-semibold opacity-65">{title}</p>
-      <p key={big} className={`print font-bold ${long ? "text-[16.5cqh] leading-[1.02]" : big.length > 15 ? "text-[23cqh] leading-[1.15] whitespace-nowrap" : "text-[31cqh] leading-[1.1] whitespace-nowrap"}`}>{big}</p>
-      {small.map((text, n) => <p key={text} className="print truncate text-[max(9px,13.5cqh)] leading-[1.18]" style={{ animationDelay: `${120 + n * 90}ms` }}>{text}</p>)}
+      <p key={words(big)} className={`${move(big)} font-bold ${length > 30 ? "text-[16.5cqh] leading-[1.02]" : length > 15 ? "text-[23cqh] leading-[1.15] whitespace-nowrap" : "text-[31cqh] leading-[1.1] whitespace-nowrap"}`}>{put(big)}</p>
+      {small.map((text, n) => <p key={words(text)} className={`${move(text)} truncate text-[max(9px,13.5cqh)] leading-[1.18]`} style={{ animationDelay: `${120 + n * 90}ms` }}>{put(text)}</p>)}
     </div>
   );
 }

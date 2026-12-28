@@ -33,15 +33,15 @@ export function BadRows() {
 
   return (
     <section id="bad" className="px-5 py-24 sm:px-10 lg:px-[4vw]">
-      <Stitched text="Feed it bad rows" className="text-[clamp(3rem,7vw,7.5rem)] leading-none" />
+      <Stitched text="Give it broken data" className="text-[clamp(3rem,7vw,7.5rem)] leading-none" />
       <div className="mt-5 grid items-start gap-x-[4vw] gap-y-10 lg:grid-cols-[minmax(0,34fr)_minmax(0,62fr)]">
         <div>
           <p className="max-w-[46ch] text-xl leading-snug text-mint lg:text-[1.45rem]">
-            Mistakes also come with the data. So we wrote {bad.rows.length} bad rows into the files of a small made-up hospital. Each one is
-            set aside with its line number and a reason, and the answer stays {bad.answer}, the same as without them.
+            Real files are full of typing mistakes. So we wrote {bad.rows.length} broken rows into the files of a small made-up hospital.
+            The program finds every one, says what is wrong with it, and sets it aside. The answer is still {bad.answer}, the same as without them.
           </p>
-          <Dish number={String(bad.rows.length)} words="bad rows, none lost" className="mx-auto mt-10 max-w-[30rem] lg:mx-0" />
-          <Stitched as="p" text={`Still ${bad.answer}`} oneLine className="mt-8 text-[clamp(4rem,8vw,9rem)] leading-none max-lg:text-center max-lg:[&_canvas]:mx-auto!" />
+          <Dish number={String(bad.rows.length)} words="broken rows set aside" className="mx-auto mt-10 max-w-[30rem] lg:mx-0" />
+          <Stitched as="p" text={`Still ${bad.answer}`} wait={1.6} oneLine className="mt-8 text-[clamp(4rem,8vw,9rem)] leading-none max-lg:text-center max-lg:[&_canvas]:mx-auto!" />
         </div>
         <ol ref={list} className={`space-y-[7px] ${seen ? "seen" : ""}`}>
           {bad.rows.map(({ file, line, reason, text }, n) => {

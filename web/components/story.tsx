@@ -9,6 +9,7 @@ import { Count } from "./count";
 import { Hero } from "./hero";
 import { Journey } from "./journey";
 import { Limit } from "./limit";
+import { Lamp } from "./moving";
 import { Patch } from "./sewn";
 import { TwinPairs } from "./twin-pairs";
 
@@ -35,8 +36,9 @@ export function Story({ savedReport, savedBugs }: { savedReport: Report; savedBu
 
   return (
     <>
-      <main>
-        <Hero report={report} />
+      <Lamp />
+      <main className="overflow-x-clip">
+        <Hero report={report} official={report.question === savedReport.question} />
         <Journey report={report} />
         <TwinPairs report={report} />
         <BreakIt report={report} bugs={bugs} />

@@ -46,8 +46,9 @@ export function Ask({ live }: { live: boolean }) {
   return (
     <section id="ask" className="px-5 py-24 sm:px-10 lg:px-[4vw]">
       <Stitched text="Ask your own question" className="text-[clamp(3rem,7vw,7.5rem)] leading-none" />
-      <p className="mt-5 max-w-[64ch] text-xl leading-snug text-mint lg:text-[1.45rem]">
-        You get a number and nothing else: no names, no rows. If fewer than 10 patients match, you get a refusal, and nine patients look the same as none.
+      <p className="mt-5 max-w-[70ch] text-xl leading-snug text-mint lg:text-[1.45rem]">
+        Pick an illness, a drug or a lab test, and press the button. You get a number and nothing else: no names, no files.
+        If fewer than 10 patients match, the program refuses, because a small number could point at somebody.
       </p>
       <div className="mt-10 grid items-start gap-x-[4vw] gap-y-10 lg:grid-cols-[minmax(0,50fr)_minmax(0,44fr)]">
         <Patch className="px-6 py-7 sm:px-9">
@@ -83,14 +84,14 @@ export function Ask({ live }: { live: boolean }) {
                   <input name="limit" inputMode="decimal" required className={field} />
                 </label>
               </div>}
-              <button disabled={asking} className="tag cursor-pointer sm:col-start-1 sm:w-fit">{asking ? "Asking the twins" : "Count patients"}</button>
+              <button disabled={asking} className="tag cursor-pointer sm:col-start-1 sm:w-fit">{asking ? "Asking" : "Count patients"}</button>
             </fieldset>
             {!live && <p className="mt-6 max-w-[60ch] text-lg leading-snug">This copy of the page has no patients behind it. Run the project on your computer with <code>--serve</code>, and the form works.</p>}
           </form>
         </Patch>
         <div aria-live="polite" className="min-h-[21rem]">
           <ol className="space-y-1.5 text-xl leading-snug lg:text-2xl">
-            {["The question goes to an empty hospital first, where only twins live.", "If they all come out right, the real patients are counted.", "Under 10, the number stays hidden."].map((text, n) => (
+            {["First we ask our made-up patients only, because we know their answers.", "If they all come out right, we count the real patients.", "Fewer than 10? Then the number stays hidden."].map((text, n) => (
               <li key={text} className="flex gap-3"><span className="grid size-[1.45em] shrink-0 place-items-center rounded-full bg-cotton font-tall text-[0.85em] font-extrabold text-drape">{n + 1}</span>{text}</li>
             ))}
           </ol>
@@ -98,7 +99,7 @@ export function Ask({ live }: { live: boolean }) {
           {counted && (
             <>
               <Stitched as="p" text={counted.status === "counted" ? whole(counted.patients!) : counted.status === "refused" ? "Refused" : "Blocked"} pink={counted.status !== "counted"} seconds={1.1} oneLine className="mt-7 min-h-[9rem] text-[10rem] leading-none" />
-              <p key={JSON.stringify(counted)} className="appear mt-2 text-xl leading-snug">{counted.reason ?? "patients match."}{counted.status !== "withheld" && ` ${counted.twins} twins were asked first, and all came out right.`}</p>
+              <p key={JSON.stringify(counted)} className="appear mt-2 text-xl leading-snug">{counted.reason ?? "patients match."}{counted.status !== "withheld" && ` We asked ${counted.twins} made-up patients first, and all came out right.`}</p>
             </>
           )}
         </div>

@@ -109,6 +109,21 @@ export function drawRunningStitch(ctx: CanvasRenderingContext2D, curve: (x: numb
   }
 }
 
+/** The curve that drawLooseThread draws, in small steps, so that it can be followed up to any place. */
+export function walkAlong(points: [number, number][], steps = 24) {
+  const way: [number, number][] = [points[0]], last = points[points.length - 1];
+  let [ax, ay] = points[0];
+  for (let n = 1; n < points.length; n++) {
+    const [cx, cy] = points[n], [bx, by] = n < points.length - 1 ? [(cx + points[n + 1][0]) / 2, (cy + points[n + 1][1]) / 2] : last;
+    for (let k = 1; k <= steps; k++) {
+      const t = k / steps, u = 1 - t;
+      way.push([u * u * ax + 2 * u * t * cx + t * t * bx, u * u * ay + 2 * u * t * cy + t * t * by]);
+    }
+    [ax, ay] = [bx, by];
+  }
+  return way;
+}
+
 /** Thread that lies loose on the cloth. The points are joined by a smooth curve. */
 export function drawLooseThread(ctx: CanvasRenderingContext2D, points: [number, number][], thick: number, colour: Colour) {
   const trace = (dx: number, dy: number) => {

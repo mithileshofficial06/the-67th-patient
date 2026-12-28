@@ -13,8 +13,8 @@ export function Count({ report }: { report: Report }) {
     <section id="count" className="px-5 py-24 sm:px-10 lg:px-[4vw]">
       <Stitched text="Nothing gets lost" className="text-[clamp(3rem,7vw,7.5rem)] leading-none" />
       <p className="mt-5 max-w-[64ch] text-xl leading-snug text-mint lg:text-[1.45rem]">
-        Before a surgeon closes, everything that was used is counted again. We do the same with rows: each one is either kept or set aside with a reason.
-        If the count does not match, there is no answer.
+        Before surgeons close a wound, they count their tools again. We do the same with the rows of the files: each one is either kept,
+        or set aside with a reason. If the count does not add up, there is no answer.
       </p>
       <div className="mt-10 grid items-center gap-x-[4vw] gap-y-10 lg:grid-cols-[minmax(0,60fr)_minmax(0,36fr)]">
         <Patch className="px-5 py-6 sm:px-9">
@@ -44,7 +44,7 @@ export function Count({ report }: { report: Report }) {
           {aside.map(({ reason, rows, file }) => <li key={file + reason}><b>{whole(rows)}</b> in {file}: {reason}</li>)}
         </ul>
       )}
-      <h3 className="mt-12 font-tall text-3xl font-extrabold">What the rules did, in rows</h3>
+      <h3 className="mt-12 font-tall text-3xl font-extrabold">What was changed on the way, in rows</h3>
       <dl className="mt-3 gap-x-[4vw] lg:columns-2">
         {rules.map(([rule, rows]) => (
           <div key={rule} className="flex break-inside-avoid justify-between gap-6 border-t border-cotton/30 py-2.5 text-lg">

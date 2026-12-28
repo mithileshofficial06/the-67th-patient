@@ -37,21 +37,22 @@ export function BreakIt({ report, bugs }: { report: Report; bugs: Bug[] | null }
   };
 
   return (
-    <section id="break" className="px-5 pt-20 pb-24 sm:px-10 lg:px-[4vw]">
-      <Stitched text="Break it on purpose" className="text-[clamp(3rem,7vw,7.5rem)] leading-none" />
+    <section id="break" className="px-5 pt-[clamp(2.5rem,7svh,5rem)] pb-24 sm:px-10 lg:px-[4vw]">
+      <Stitched text="Try to break it" className="text-[clamp(3rem,min(7vw,13svh),7.5rem)] leading-none" />
       {!bugs ? (
         <Patch className="mt-8 max-w-3xl px-8 py-7 text-xl">Run <code>python run.py your-folder --break all</code> to plant 23 mistakes in this data, one at a time. Then they show up here.</Patch>
       ) : (
         <>
-          <p className="mt-5 max-w-[70ch] text-xl leading-snug text-mint lg:text-[1.45rem]">
-            We planted {bugs.length} mistakes in our own code and ran the official data through each one. {silent} of the broken versions still print {answer}.
+          <p className="mt-4 max-w-[78ch] text-xl leading-snug text-mint lg:text-[clamp(1.15rem,1.21vw,1.45rem)]">
+            We built {bugs.length} mistakes into our own program, one at a time, and ran the real files through each of them. {silent} of these
+            broken programs still print {answer}. <b className="text-cotton">Your turn: pick a mistake, and see who notices.</b>
           </p>
-          <div className="mt-9 grid items-start gap-x-[3vw] gap-y-10 lg:grid-cols-[minmax(0,40fr)_minmax(0,20fr)_minmax(0,40fr)]">
+          <div className="mt-[clamp(1.2rem,3svh,2.2rem)] grid items-start gap-x-[3vw] gap-y-10 lg:grid-cols-[minmax(0,40fr)_minmax(0,20fr)_minmax(0,40fr)]">
             <div>
               <Heading n={1} text="Pick a mistake" />
               <Patch className="mt-4 px-5 py-5">
                 <fieldset className="gap-x-6 sm:columns-2">
-                  <legend className="sr-only">The mistake in the code</legend>
+                  <legend className="sr-only">The mistake in the program</legend>
                   <Choice name="No mistake" on={!bug} pick={() => pick(null)} />
                   {listed.map((group) => (
                     <div key={group.title} className="break-inside-avoid">
@@ -64,58 +65,60 @@ export function BreakIt({ report, bugs }: { report: Report; bugs: Bug[] | null }
             </div>
 
             <div ref={result} aria-live="polite" className="max-lg:scroll-mt-6">
-              <Heading n={2} text="An ordinary pipeline" />
-              <div className="patch mt-4 px-5 pt-5 pb-6 [clip-path:polygon(0_0,100%_0,100%_calc(100%-7px),95%_100%,90%_calc(100%-7px),85%_100%,80%_calc(100%-7px),75%_100%,70%_calc(100%-7px),65%_100%,60%_calc(100%-7px),55%_100%,50%_calc(100%-7px),45%_100%,40%_calc(100%-7px),35%_100%,30%_calc(100%-7px),25%_100%,20%_calc(100%-7px),15%_100%,10%_calc(100%-7px),5%_100%,0_calc(100%-7px))]">
-                <p className="text-lg leading-tight">It prints</p>
-                <p key={picked ?? "none"} className="print font-print text-[5.5rem] leading-none font-bold">{!bug || bug.same_number ? answer : "Wrong"}</p>
-                <p className="mt-2 min-h-[8.6rem] text-lg leading-snug">
-                  {!bug ? "It cannot tell whether that is right." : bug.same_number
-                    ? <><b className="text-rose">The same number.</b> The mistake is in the code, and nobody notices.</>
-                    : <><b className="text-rose">Another number.</b> We do not show it: next to the right one, it could give a small group of patients away.</>}
-                </p>
+              <Heading n={2} text="An ordinary program" />
+              {/* the paper comes out of the slot of a printer */}
+              <div className="mt-4 h-2.5 rounded-full bg-[#0a332d] shadow-[inset_0_2px_3px_rgb(0_0_0/0.6),0_1px_0_rgb(255_255_255/0.16)]" />
+              <div className="mx-1.5 -mt-1 overflow-hidden">
+                <div key={picked ?? "none"} className="patch paper rounded-t-none px-5 pt-6 pb-6">
+                  <p className="text-lg leading-tight">It prints</p>
+                  <p className="font-print text-[5.5rem] leading-none font-bold">{!bug || bug.same_number ? answer : "Wrong"}</p>
+                  <p className="mt-2 min-h-[8.6rem] text-lg leading-snug">
+                    {!bug ? "Is that right? It cannot tell you." : bug.same_number
+                      ? <><b className="text-rose">The same number.</b> The program is broken, and nobody notices.</>
+                      : <><b className="text-rose">Another number.</b> We do not show it: next to the right one, it could give a small group of patients away.</>}
+                  </p>
+                </div>
               </div>
             </div>
 
             <div aria-live="polite">
-              <Heading n={3} text="This one" />
-              <div className="relative mt-5">
-                <Stitched as="p" text={bug ? "No answer" : answer} pink={Boolean(bug)} seconds={1} oneLine className="min-h-[8.2rem] text-[8.6rem] leading-none" />
-              </div>
-              <p className="min-h-[3.4rem] text-lg leading-snug text-mint">
-                {bug ? <>The {report.twins.length} twins went through the broken code, and {bug.problems.length === 1 ? "one check" : `${bug.problems.length} checks`} failed. So the thread is pulled out again.</>
-                  : <>All {report.twins.length} twins came out right, so the answer is sewn in.</>}
+              <Heading n={3} text="Our program" />
+              <Stitched as="p" text={bug ? "No answer" : answer} pink={Boolean(bug)} seconds={1} oneLine className="mt-4 min-h-[1em] text-[clamp(5.4rem,15svh,8.6rem)] leading-none" />
+              <p className="min-h-[3.4rem] text-lg leading-snug lg:text-xl">
+                {problem?.twin && <><b>This made-up patient gave it away:</b> {problem.wrong}.</>}
+                {problem && !problem.twin && <><b>Our made-up patients do not add up.</b> {sentence(problem.wrong)}.</>}
+                {!problem && <>All {report.twins.length} made-up patients came out right, so the answer is sewn in.</>}
               </p>
-              {patients > 0 && (
-                <ol className="mt-4 grid grid-cols-6 gap-x-1.5 gap-y-[3px]" aria-hidden>
-                  {Array.from({ length: patients }, (_, n) => (
-                    <li key={n} className="relative aspect-[420/78] bg-[url(/art/band-white-small.webp)] bg-[length:100%_100%] text-center font-print text-[clamp(8px,0.8vw,15px)] font-bold text-print">
-                      <span className="absolute inset-0 grid place-items-center">{n + 1}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-              <div className="relative mt-2 -ml-[1.5%] overflow-x-clip" key={picked ?? "none"}>
+              <div className="relative mt-1 -ml-[1.5%] overflow-x-clip" key={picked ?? "none"}>
                 {problem && stranger ? (
                   <div className="slide-in" style={{ animationDelay: "350ms" }}>
                     <Band pink className="w-full">
                       <div className="flex h-full items-center gap-[3cqw]">
                         <p className="font-tall text-[74cqh] leading-none font-extrabold">{next.replace(/\D/g, "")}</p>
-                        <p className={`leading-[1.04] font-bold ${(problem.twin ?? problem.wrong).length > 38 ? "text-[21cqh]" : "text-[29cqh]"}`}>{sentence(problem.twin ?? problem.wrong)}</p>
+                        <p className={`leading-[1.04] font-bold ${(problem.twin ?? problem.wrong).length > 38 ? "text-[24cqh]" : "text-[33cqh]"}`}>{sentence(problem.twin ?? problem.wrong)}</p>
                       </div>
                     </Band>
                   </div>
                 ) : (
                   <div className="relative aspect-[2800/520]">
-                    <span className={`absolute inset-x-[7%] inset-y-[17%] grid place-items-center rounded-xl border-[3px] border-dashed text-center font-print text-[clamp(1rem,1.5vw,1.6rem)] leading-tight font-semibold ${problem ? "border-pink text-[#ff9dbd]" : "border-cotton/45 text-cotton/85"}`}>
+                    <span className={`absolute inset-x-[7%] inset-y-[17%] grid place-items-center rounded-xl border-[3px] border-dashed text-center font-print text-[clamp(1rem,1.5vw,1.6rem)] leading-tight font-semibold ${problem ? "appear border-pink text-[#ff9dbd]" : "border-cotton/45 text-cotton/85"}`}>
                       {problem ? `Missing: ${problem.twin}` : `The ${next} place is empty, as it should be`}
                     </span>
                   </div>
                 )}
                 {problem && <LoosePinkThread className="absolute right-[2%] -bottom-3 h-10 w-32" />}
               </div>
-              <p key={`${picked} words`} className="appear mt-2 min-h-[4.2rem] text-xl leading-snug" style={{ animationDelay: "750ms" }}>
-                {problem?.twin && <><b>A twin gave it away.</b> {sentence(problem.twin)}: {problem.wrong}.</>}
-                {problem && !problem.twin && <><b>The twins do not add up.</b> {sentence(problem.wrong)}.</>}
+              {patients > 0 && (
+                <ol key={`${picked} checked`} className="mt-5 grid grid-cols-11 gap-x-1 gap-y-1" aria-hidden>
+                  {Array.from({ length: patients }, (_, n) => (
+                    <li key={n} className="checked relative aspect-[420/92] bg-[url(/art/band-white-small.webp)] bg-[length:100%_100%] text-center font-print text-[0px] leading-none font-bold text-print 2xl:text-[clamp(9px,0.68vw,13px)]" style={{ animationDelay: `${n * 11}ms` }}>
+                      <span className="absolute inset-0 grid place-items-center">{n + 1}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p className="mt-2 text-lg leading-snug text-mint">
+                {bug ? <>{bug.problems.length === 1 ? "One check" : `${bug.problems.length} checks`} failed. So the answer is pulled out again, thread by thread.</> : <>These are the {patients} real patients.</>}
               </p>
             </div>
           </div>
