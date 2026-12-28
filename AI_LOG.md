@@ -15,5 +15,7 @@ This is what the AI got wrong, and how it came out. All times are 28 December 20
 | 12:26 | For a lab test without units, a single stray row decided the unit for everybody | A test with other questions | The unit of most rows wins, and "no unit" counts as one |
 | 12:27 | The twins fitted the official question too well. When every rule was turned around, two planted bugs got past them | A test with the opposite question | Twins for "before" and "younger than" |
 | 12:31 | It had picked the planted bugs itself, so catching them all proved little | A script changed the SQL in 186 small ways. The twins missed 11 | New twins, and a check of every twin's dates and ages. Four small changes are still missed. None of them alters the answer |
+| 13:06 | Its report said that no result had a blank unit. It had only looked at results that are numbers. The official file has 51,831 blank units, all on text results | Counting every blank in the raw files, after reading the brief once more | Every kind of blank is counted, and each run prints what every rule did |
+| 13:08 | Its leak check would have blocked a hospital where one patient is called Brown and ten samples are brown | The same review | A word that ten patients share is not personal |
 
 The pattern: the AI was fast, and when it was wrong, the result still looked right. That is the reason for this project.

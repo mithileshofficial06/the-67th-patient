@@ -42,7 +42,7 @@ A run on the official data takes about half a minute on a laptop and writes four
 
 ## The rules, and how many rows they touched
 
-Counts are for the official data.
+Every run prints these counts. The ones here are for the official data.
 
 | Rule | Why | Rows |
 |---|---|---|
@@ -52,8 +52,12 @@ Counts are for the official data.
 | The second copy of a repeated row is set aside | Every column has to be the same | 1,249 |
 | A stop date before the start date is cleared | The start is still true, so the row stays | 70 |
 | A blank stop date means the patient is still taking the drug | Leaving these rows out would lose people who never stopped | 11,819 |
-| A blank unit is right for a test that has none | "No unit" counts as a unit, so a stray one stands out | 0 |
+| A text result needs no unit | "Never smoker" has none. A number without a unit is set aside, unless most results of that test have none | 53,370 |
+| A blank visit stays blank | These are yearly quality-of-life scores, which belong to no visit | 69,531 |
+| Text that fewer than 10 patients share is removed | See Privacy | 2,998 |
 | Rows dated after death are kept | They change no count here, so we report them and leave them | 2,222 |
+
+Some blanks need no rule. A patient without a death date is alive (2,000 patients). The stop date of a diagnosis and the reason for a prescription are not copied, because no question here uses them.
 
 Rows are also set aside for an unknown patient, an impossible or missing date, a date before birth, a missing drug name, a code that is not a code, a result that is blank, not a number, in the wrong unit or not possible, and a patient ID that is used twice. The official files have none of these. The tests have all of them.
 
@@ -65,7 +69,7 @@ How we read the question, as the brief asks: day one is the earliest start of an
 - **Dates** of one patient all move back by the same secret number of days, 1 to 365. The days between them stay right, so the answer is counted on the moved dates and does not change. Ages are worked out before the move, because moving first can turn an 18-year-old into a 17-year-old.
 - **Personal columns are left behind**: names, addresses, ID numbers, birth dates, and also race, city and money. In the official file, `HEALTHCARE_EXPENSES` alone is different for every single patient.
 - **Text shared by fewer than 10 patients is removed**, because anything can be typed into a note. Everyone over 90 is stored as 90.
-- **The last check** searches the finished files for every name, address and ID number in the original data. One hit blocks the run.
+- **The last check** searches the finished files for the ID numbers, names and addresses in the original data. One hit blocks the run. It does not look for a name in the middle of a sentence. The rule above removes such sentences.
 
 ## The query API
 
@@ -93,20 +97,52 @@ We tried this on our own API with the official data, and two allowed questions w
 
 ## Bad input
 
+We broke our own pipeline with more than 30 kinds of bad input. These are the main ones.
+
 | Try this | What happens |
 |---|---|
+| an HbA1c in mg/dL | set aside: unit is wrong for this test |
+| a test on 30 February, or in 2999 | set aside: date is missing or impossible |
+| a test for somebody who is not in `patients.csv` | set aside: unknown patient |
+| a question that singles out a few people, such as `/api/count?lab=4548-4&above=9` | refused. Nine patients look the same as none |
+| a stray quote, a missing value, a wrong alphabet | that line is set aside, the lines around it are safe |
 | a file or column is missing | stops before loading and names it |
-| a stray quote, a missing value, a wrong alphabet | that line is reported, the lines around it are safe |
-| a test on 30 February, or in 2999 | set aside with the reason |
 | a typo in the question, such as `"atleast": 18` | stops and names the word it does not know |
 | `drug=x' OR '1'='1` | refused: not a valid drug name |
+
+To see most of them at once, run the sample hospital (`python tests/hospital.py sample`, then `python run.py sample`). It has 40 patients who match and 12 rows with something wrong:
+
+```
+  patients.csv               46 rows          45 kept        1 set aside
+                                                             1 patient ID is blank
+  conditions.csv             46 rows          45 kept        1 set aside
+                                                             1 code is missing or not valid
+  medications.csv            46 rows          45 kept        1 set aside
+                                                             1 date is before birth
+  observations.csv           54 rows          45 kept        9 set aside
+                                                             2 date is missing or impossible
+                                                             2 row cannot be read
+                                                             1 repeated row
+                                                             1 result is impossible
+                                                             1 result is not a number
+                                                             1 unit is wrong for this test
+                                                             1 unknown patient
+
+  ...
+
+  Hidden twins right   46 of 46
+  Personal details     0 found in the output
+  Time                 0.9 seconds
+
+  ANSWER: 40 patients
+```
 
 `tests/test_bad_files.py` has 21 kinds of bad rows and 6 kinds of rows that cannot be read. An old answer is always deleted before a new run starts.
 
 ## How we know the twins work
 
 - **23 planted bugs**: all blocked, on the official data and for a second question that turns every rule around.
-- **186 changes made by a script**: it swaps every operator, condition and function in the SQL and takes out every cleaning rule, one at a time. Every change that altered the answer was blocked. Four changes were missed. None of them altered the answer.
+- **185 changes made by a script**: it swaps every operator, condition and function in the SQL and takes out every cleaning rule, one at a time. 130 were blocked, 34 made no difference to any output, 17 were not valid SQL and 4 were missed. None of those 4 altered the answer.
 - **A second counter in plain Python**, with no SQL and none of our code: it agrees with the pipeline on 20 random questions about 400 messy patients.
 - **No false alarms**: 15 other questions, from "HbA1c above 9" to "started insulin before 3", keep the twins quiet.
 
