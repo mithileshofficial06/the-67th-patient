@@ -6,7 +6,7 @@ On the official data, 66 patients match the research question. We broke the pipe
 
 So before anything is cleaned, the program slips its own patients in between the real ones. We call them twins. Two twins are the same except for one detail: one turns 18 on the day she starts metformin, the other is one day younger. We know who must be counted because we made them. They go through every step a real patient goes through. If a single twin comes out wrong or goes missing, the answer is blocked.
 
-![The page of the project: the number 66 is sewn into a green surgical drape, and a pink wristband with the number 67 is sticking out from the corner](docs/page.jpg)
+![The page of the project: the question on top, the number 66 sewn into a green surgical drape, and a pink wristband with the number 67 coming in from the side](docs/page.jpg)
 
 The name comes from the official data: 66 patients match, and the 67th is whoever should not be there. Nothing in the code depends on either number.
 
