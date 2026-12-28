@@ -61,7 +61,7 @@ LEFT JOIN people p ON p.patient = c.patient AND p.problem IS NULL""",
     # A stop date before the start date is cleared. The start is still true, so the row is kept.
     "prescriptions": """
 CREATE OR REPLACE TABLE prescriptions AS
-SELECT m.line, m.patient, visit, drug, day, CASE WHEN stop >= day THEN stop END AS stop, stop < day AS stop_cleared,
+SELECT m.line, m.patient, visit, drug, day, CASE WHEN stop >= day THEN stop END AS stop,
     p.born, p.died,
     CASE WHEN copy > 1          THEN 'repeated row'
          WHEN p.patient IS NULL THEN 'unknown patient'

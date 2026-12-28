@@ -126,19 +126,27 @@ def summary(work):
     one = lambda sql: db.execute(sql).fetchone()[0]
     files = []
     for name, table in FILES.items():
-        reasons = dict(db.execute("SELECT problem, count(*) FROM set_aside WHERE file = ? GROUP BY 1 ORDER BY 2 DESC", [f"{name}.csv"]).fetchall())
+        reasons = dict(db.execute("SELECT problem, count(*) FROM set_aside WHERE file = ? GROUP BY 1 ORDER BY 2 DESC, 1", [f"{name}.csv"]).fetchall())
         kept = one(f"SELECT count(*) FROM {table} WHERE problem IS NULL")
         files.append({"file": f"{name}.csv", "rows": work["rows"][name], "kept": kept, "set_aside": reasons})
     changed = {
         "times shortened to the calendar day": one("SELECT (SELECT count(*) FROM prescriptions WHERE problem IS NULL) + (SELECT count(*) FROM results WHERE problem IS NULL)"),
         "drug descriptions turned into generic names": one("SELECT count(*) FROM prescriptions WHERE problem IS NULL"),
         "lab results converted to the test's unit, or relabelled": one("SELECT count(*) FROM results WHERE converted AND problem IS NULL"),
-        "stop dates cleared because they came before the start": one("SELECT count(*) FROM prescriptions WHERE stop_cleared AND problem IS NULL"),
+        "stop dates cleared, because they are impossible or before the start": one(
+            "SELECT count(*) FROM prescriptions p JOIN raw_medications r USING (line) WHERE problem IS NULL AND p.stop IS NULL AND tidy(r.STOP) IS NOT NULL"),
+        "death dates cleared, because they are impossible or before birth": one(
+            "SELECT count(*) FROM people JOIN raw_patients USING (line) WHERE problem IS NULL AND died IS NULL AND tidy(DEATHDATE) IS NOT NULL"),
         "diagnoses kept without a usable date": one("SELECT count(*) FROM diagnoses WHERE day IS NULL AND problem IS NULL"),
     }
+    without_visit = " UNION ALL ".join(f"SELECT 1 FROM {table} WHERE visit IS NULL AND problem IS NULL" for table in ("diagnoses", "prescriptions", "results"))
     noted = {
-        "prescriptions with a blank stop date, read as still taking it": one("SELECT count(*) FROM prescriptions WHERE stop IS NULL AND NOT coalesce(stop_cleared, false) AND problem IS NULL"),
-        "results with a blank unit, from tests that have none": one("SELECT count(*) FROM results WHERE unit IS NULL AND words IS NULL AND problem IS NULL"),
+        "patients without a usable birth date, who never match an age rule": one("SELECT count(*) FROM people WHERE born IS NULL AND problem IS NULL"),
+        "prescriptions with a blank stop date, read as still taking it": one(
+            "SELECT count(*) FROM prescriptions JOIN raw_medications r USING (line) WHERE problem IS NULL AND tidy(r.STOP) IS NULL"),
+        "text results with a blank unit, because words need none": one("SELECT count(*) FROM results WHERE unit IS NULL AND words IS NOT NULL AND problem IS NULL"),
+        "number results with a blank unit, from tests that have none": one("SELECT count(*) FROM results WHERE unit IS NULL AND words IS NULL AND problem IS NULL"),
+        "rows with a blank visit, kept without one": one(f"SELECT count(*) FROM ({without_visit})"),
         "prescriptions and results dated after death, kept as written": one(
             "SELECT (SELECT count(*) FROM prescriptions WHERE day > died AND problem IS NULL) + (SELECT count(*) FROM results WHERE day > died AND problem IS NULL)"),
     }

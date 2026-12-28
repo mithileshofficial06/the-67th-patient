@@ -128,6 +128,44 @@ def test_hba1c_in_the_other_unit_is_converted(hospital, run):
     assert result.changed["lab results converted to the test's unit, or relabelled"] == 20
 
 
+def test_blank_and_useless_values_are_counted(hospital, run):
+    """These rows are kept. The report says how many there were, and what we took them to mean."""
+    hospital.matching(12)                                                          # no stop date: 12 prescriptions
+    kept = hospital.patient(born="", died="2011-02-30")                            # no birth date, and an impossible death date
+    hospital.prescribe(kept, stop="2012-04-30")                                    # stops the day before it starts
+    hospital.prescribe(kept, day="2012-06-01", stop="2012-06-31")                  # stops on 31 June
+    hospital.diagnose(kept, day="2009-02-30")
+    hospital.test(kept, code="72166-2", name="Smoking", value="Never", unit="", kind="text")
+    hospital.test(kept, code="QOLS", name="QOLS", value="1.0", unit="")
+    hospital.rows["observations"][-1]["ENCOUNTER"] = ""
+    result = run(hospital)
+    assert (result.answer, result.rows) == (12, [])
+    assert {rule: rows for rule, rows in result.changed.items() if rows} == {
+        "times shortened to the calendar day": 28,
+        "drug descriptions turned into generic names": 14,
+        "stop dates cleared, because they are impossible or before the start": 2,
+        "death dates cleared, because they are impossible or before birth": 1,
+        "diagnoses kept without a usable date": 1,
+        "rare text removed, because fewer than 10 patients share it": 3,
+    }
+    assert {rule: rows for rule, rows in result.noted.items() if rows} == {
+        "patients without a usable birth date, who never match an age rule": 1,
+        "prescriptions with a blank stop date, read as still taking it": 12,
+        "text results with a blank unit, because words need none": 1,
+        "number results with a blank unit, from tests that have none": 1,
+        "rows with a blank visit, kept without one": 1,
+    }
+
+
+def test_the_command_prints_the_reasons_the_rules_and_the_answer(tmp_path):
+    hospital, broken = sample()
+    done = command(hospital.write(tmp_path / "data", extra=broken), "--out", str(tmp_path / "out"))
+    assert done.returncode == 0
+    for text in ("1 unit is wrong for this test", "2 date is missing or impossible", "45  drug descriptions turned into generic names",
+                 "46 of 46", "ANSWER: 40 patients"):
+        assert text in done.stdout
+
+
 def test_the_sample_with_all_mistakes_at_once(run):
     hospital, broken = sample()
     result = run(hospital, extra=broken)

@@ -24,7 +24,12 @@ def show(report):
     for file in report.get("files", []):
         print(f"  {file['file']:<18}{file['rows']:>11,} rows {file['kept']:>11,} kept {sum(file['set_aside'].values()):>8,} set aside")
         for reason, rows in file["set_aside"].items():
-            print(f"{'':<49}{rows:>8,} {reason}")
+            print(f"{'':<54}{rows:>8,} {reason}")
+    rules = {rule: rows for rule, rows in (report.get("changed", {}) | report.get("noted", {})).items() if rows}
+    if rules:
+        print("\n  What the rules did, in rows")
+        for rule, rows in rules.items():
+            print(f"  {rows:>11,}  {rule}")
     print(f"\n  Hidden twins right   {sum(t['right'] for t in twins)} of {len(twins)}")
     if "leaks" in report:
         print(f"  Personal details     {report['leaks']} found in the output")
