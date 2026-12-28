@@ -51,16 +51,18 @@ Counts are for the official data.
 | Every lab test gets one unit | The rules are in `units.json`, each with its reason. Globulin labelled g/L held values of 2 to 4, which are g/dL | 27,443 |
 | The second copy of a repeated row is set aside | Every column has to be the same | 1,249 |
 | A stop date before the start date is cleared | The start is still true, so the row stays | 70 |
+| A blank stop date means the patient is still taking the drug | Leaving these rows out would lose people who never stopped | 11,819 |
+| A blank unit is right for a test that has none | "No unit" counts as a unit, so a stray one stands out | 0 |
 | Rows dated after death are kept | They change no count here, so we report them and leave them | 2,222 |
 
 Rows are also set aside for an unknown patient, an impossible or missing date, a date before birth, a missing drug name, a code that is not a code, a result that is blank, not a number, in the wrong unit or not possible, and a patient ID that is used twice. The official files have none of these. The tests have all of them.
 
-How we read the question: the age is the age on the first day of metformin. "After" means a later calendar day, so a test on the first day does not count. Type 2 diabetes is SNOMED code 44054006, at any time.
+How we read the question, as the brief asks: day one is the earliest start of any metformin prescription, alone or combined with another drug. The age is the age on that day. "After" means a later calendar day, so a test on day one does not count. Type 2 diabetes is SNOMED code 44054006, at any time.
 
 ## Privacy
 
-- **Made-up IDs** come from HMAC-SHA256 with a secret key that never leaves the computer and is not in this repository. The same patient gets the same ID in every run. Without the key nobody can work out the ID, not even with the real one in hand.
-- **Dates** of one patient all move back by the same secret number of days, 1 to 365. The days between them stay right. Ages are worked out before the move, because moving first can turn an 18-year-old into a 17-year-old.
+- **One made-up ID** stands in for the name, the address and every ID number of a patient. Visits get their own. The IDs come from HMAC-SHA256 with a secret key that never leaves the computer and is not in this repository. The same patient gets the same ID in every run. Without the key nobody can work out the ID, not even with the real one in hand.
+- **Dates** of one patient all move back by the same secret number of days, 1 to 365. The days between them stay right, so the answer is counted on the moved dates and does not change. Ages are worked out before the move, because moving first can turn an 18-year-old into a 17-year-old.
 - **Personal columns are left behind**: names, addresses, ID numbers, birth dates, and also race, city and money. In the official file, `HEALTHCARE_EXPENSES` alone is different for every single patient.
 - **Text shared by fewer than 10 patients is removed**, because anything can be typed into a note. Everyone over 90 is stored as 90.
 - **The last check** searches the finished files for every name, address and ID number in the original data. One hit blocks the run.
@@ -123,4 +125,6 @@ A chatbot, charts and logins, because none of them makes the count more right. G
 
 Health researchers send "mystery patients" into clinics to see what care is really like. Nobody there knows which patient is the test, so everybody gets the normal treatment. We do the same to our own code.
 
-The AI log is in [AI_LOG.md](AI_LOG.md). The data is synthetic: nobody in it is real.
+The AI log is in [AI_LOG.md](AI_LOG.md).
+
+Data: Coherent Data Set, MITRE, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is synthetic, so nobody in it is real.

@@ -136,8 +136,12 @@ def summary(work):
         "stop dates cleared because they came before the start": one("SELECT count(*) FROM prescriptions WHERE stop_cleared AND problem IS NULL"),
         "diagnoses kept without a usable date": one("SELECT count(*) FROM diagnoses WHERE day IS NULL AND problem IS NULL"),
     }
-    noted = {"prescriptions and results dated after death, kept as written": one(
-        "SELECT (SELECT count(*) FROM prescriptions WHERE day > died AND problem IS NULL) + (SELECT count(*) FROM results WHERE day > died AND problem IS NULL)")}
+    noted = {
+        "prescriptions with a blank stop date, read as still taking it": one("SELECT count(*) FROM prescriptions WHERE stop IS NULL AND NOT coalesce(stop_cleared, false) AND problem IS NULL"),
+        "results with a blank unit, from tests that have none": one("SELECT count(*) FROM results WHERE unit IS NULL AND words IS NULL AND problem IS NULL"),
+        "prescriptions and results dated after death, kept as written": one(
+            "SELECT (SELECT count(*) FROM prescriptions WHERE day > died AND problem IS NULL) + (SELECT count(*) FROM results WHERE day > died AND problem IS NULL)"),
+    }
     return {"files": files, "changed": changed, "noted": noted}
 
 
