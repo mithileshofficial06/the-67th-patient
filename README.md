@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://youtu.be/PSTfiE5rlhY"><img src="https://img.shields.io/badge/Watch_the_film-2_minutes-d3175a?style=for-the-badge&logo=youtube&logoColor=white&labelColor=8f0f3d" alt="Watch the film, 2 minutes"></a>
   <a href="https://the-67th-patient.vercel.app"><img src="https://img.shields.io/badge/Open_the_page-nothing_to_install-1d7a6c?style=for-the-badge&logo=vercel&logoColor=white&labelColor=14584f" alt="Open the page, nothing to install"></a>
-  <a href="docs/one-page.pdf"><img src="https://img.shields.io/badge/Read_one_page-design_and_limits-1d7a6c?style=for-the-badge&labelColor=14584f" alt="Read one page, design and limits"></a>
+  <a href="docs/one-page.pdf"><img src="https://img.shields.io/badge/One--page_summary-design_and_limits-1d7a6c?style=for-the-badge&labelColor=14584f" alt="One-page summary: design and limits"></a>
 </p>
 
 <p align="center">
@@ -128,29 +128,15 @@ The source is in `web/` (Next.js and TypeScript). Headings and answers are sewn 
 
 ## How it works
 
-```mermaid
-flowchart LR
-    files["4 CSV files"] --> load["1 Load"]
-    twins["46 made-up patients"] --> load
-    load --> clean["2 Clean"] --> hide["3 Hide"] --> count["4 Count"] --> check{"5 Check"}
-    clean -. "rows it cannot use" .-> aside["set_aside.csv,<br>with the reason"]
-    check -- "all of them right" --> answer["66 patients"]
-    check -- "one wrong or missing" --> none["No answer"]
-    classDef made fill:#d3175a,stroke:#d3175a,color:#ffffff
-    classDef step fill:#14584f,stroke:#2a8f7d,color:#ffffff
-    classDef plain fill:#faf6eb,stroke:#14584f,color:#17201e
-    class twins,none made
-    class load,clean,hide,count,check step
-    class files,aside,answer plain
-```
+![Four CSV files and 46 made-up patients go in together. 1 Load: every row gets its line number. 2 Clean: one SQL step for each rule, and rows it cannot use are set aside with line number and reason. 3 Hide: made-up IDs, moved dates. 4 Count: the question becomes SQL. 5 Check: are all 46 patients right? If yes, the answer is 66. If one is wrong or missing, there is no answer, only a report that says why.](docs/steps.jpg)
 
 | Step | What it does | Code |
 |---|---|---|
-| **1 Load** | Copies each file, gives every row its line number and slips in the twins. A row that cannot be read is reported. It never takes the rows after it down with it | `core/load.py` |
-| **2 Clean** | One SQL statement per step. No row is deleted: a row that cannot be used gets a reason | `core/clean.py` |
-| **3 Hide** | Made-up IDs, moved dates, no personal columns | `core/private.py` |
-| **4 Count** | Turns `question.json` into SQL | `core/question.py` |
-| **5 Check** | Every twin must come out right. Every row that went in must come out, kept or set aside. No personal detail may be in the output. If one check fails, nothing stays in `out/` but a report that says why | `core/pipeline.py` |
+| **1&nbsp;Load** | Copies each file, gives every row its line number and slips in the twins. A row that cannot be read is reported. It never takes the rows after it down with it | `core/load.py` |
+| **2&nbsp;Clean** | One SQL statement per step. No row is deleted: a row that cannot be used gets a reason | `core/clean.py` |
+| **3&nbsp;Hide** | Made-up IDs, moved dates, no personal columns | `core/private.py` |
+| **4&nbsp;Count** | Turns `question.json` into SQL | `core/question.py` |
+| **5&nbsp;Check** | Every twin must come out right. Every row that went in must come out, kept or set aside. No personal detail may be in the output. If one check fails, nothing stays in `out/` but a report that says why | `core/pipeline.py` |
 
 `core/twins.py` makes the twins, `core/bugs.py` holds the planted bugs and `core/api.py` is the query API.
 
