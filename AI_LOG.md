@@ -1,6 +1,6 @@
 # AI log
 
-I used Claude (Opus) as a coding partner for most of the code, the tests, the page and the texts. I chose the problem, the idea and the name, decided what to leave out, and stopped it when it went ahead too early. A second AI was asked to criticise the idea before the build began.
+I used Claude (Opus) as a coding partner. It wrote most of the code, the tests, the page and the texts. The idea came out of our discussion: I asked for something no other team would have, Claude suggested hidden patients with known answers, a second AI (GPT) criticised it, and I decided to build it. The name is mine.
 
 This is what the AI got wrong, and how it came out. All times are 28 December 2026, India time.
 
@@ -16,4 +16,4 @@ This is what the AI got wrong, and how it came out. All times are 28 December 20
 | 12:27 | The twins fitted the official question too well. When every rule was turned around, two planted bugs got past them | A test with the opposite question | Twins for "before" and "younger than" |
 | 12:31 | It had picked the planted bugs itself, so catching them all proved little | A script changed the SQL in 186 small ways. The twins missed 11 | New twins, and a check of every twin's dates and ages. Four small changes are still missed. None of them alters the answer |
 
-What I take from it: the AI was fast and usually right, and when it was wrong the result still looked right. That is the reason for this project.
+The pattern: the AI was fast, and when it was wrong, the result still looked right. That is the reason for this project.
