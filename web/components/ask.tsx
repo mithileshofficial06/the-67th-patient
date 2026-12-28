@@ -2,6 +2,8 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 import { whole } from "@/lib/run";
+import { Patch } from "./sewn";
+import { Stitched } from "./stitched";
 
 type Choices = {
   diagnoses: { code: string; name: string; patients: number }[];
@@ -10,7 +12,7 @@ type Choices = {
 };
 type Answer = { status: "counted" | "refused" | "withheld"; patients: number | null; twins: number; reason?: string };
 
-const field = "mt-1 block w-full rounded border-2 border-bottle/40 bg-linen px-3 py-2 disabled:opacity-60";
+const field = "mt-1 block w-full rounded border-2 border-drape/45 bg-white px-3 py-2 font-normal disabled:opacity-60";
 
 export function Ask({ live }: { live: boolean }) {
   const [choices, setChoices] = useState<Choices | null>(null);
@@ -40,63 +42,64 @@ export function Ask({ live }: { live: boolean }) {
   }
 
   const unit = choices?.labs.find((l) => l.code === lab)?.unit;
+  const counted = answer !== null && typeof answer !== "string" ? answer : null;
   return (
-    <section className="bg-paint px-6 py-16 lg:px-12">
-      <h2 className="font-sign text-5xl leading-none sm:text-6xl">Ask the clean data</h2>
-      <p className="mt-4 max-w-[70ch] text-lg">
-        You get a count and nothing else. Under 10 patients you get a refusal, and nine patients look the same as none.
-        Every question is first asked in an empty hospital where only the twins live.
+    <section id="ask" className="px-5 py-24 sm:px-10 lg:px-[4vw]">
+      <Stitched text="Ask your own question" className="text-[clamp(3rem,7vw,7.5rem)] leading-none" />
+      <p className="mt-5 max-w-[64ch] text-xl leading-snug text-mint lg:text-[1.45rem]">
+        You get a number and nothing else: no names, no rows. If fewer than 10 patients match, you get a refusal, and nine patients look the same as none.
       </p>
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <form onSubmit={ask}>
-          <fieldset disabled={!choices} className="grid gap-5 sm:grid-cols-2">
-            <label>Diagnosis
-              <select name="diagnosis" className={field}>
-                <option value="">Any</option>
-                {choices?.diagnoses.map((d) => <option key={d.code} value={d.code}>{d.name ?? d.code}</option>)}
-              </select>
-            </label>
-            <label>Drug
-              <select name="drug" className={field}>
-                <option value="">Any</option>
-                {choices?.drugs.filter((d) => d.drug !== "other").map((d) => <option key={d.drug}>{d.drug}</option>)}
-              </select>
-            </label>
-            <label>Lab test
-              <select name="lab" value={lab} onChange={(event) => setLab(event.target.value)} className={field}>
-                <option value="">Any</option>
-                {choices?.labs.map((l) => <option key={l.code} value={l.code}>{l.name ?? l.code}</option>)}
-              </select>
-            </label>
-            {lab && <div className="grid grid-cols-2 gap-3">
-              <label>Result
-                <select name="side" className={field}>
-                  <option value="above">above</option>
-                  <option value="at_least">at least</option>
-                  <option value="below">below</option>
+      <div className="mt-10 grid items-start gap-x-[4vw] gap-y-10 lg:grid-cols-[minmax(0,50fr)_minmax(0,44fr)]">
+        <Patch className="px-6 py-7 sm:px-9">
+          <form onSubmit={ask}>
+            <fieldset disabled={!choices} className="grid gap-5 text-lg font-semibold sm:grid-cols-2">
+              <label>Diagnosis
+                <select name="diagnosis" className={field}>
+                  <option value="">Any</option>
+                  {choices?.diagnoses.map((d) => <option key={d.code} value={d.code}>{d.name ?? d.code}</option>)}
                 </select>
               </label>
-              <label>{unit ? `Limit in ${unit}` : "Limit"}
-                <input name="limit" inputMode="decimal" required className={field} />
+              <label>Drug
+                <select name="drug" className={field}>
+                  <option value="">Any</option>
+                  {choices?.drugs.filter((d) => d.drug !== "other").map((d) => <option key={d.drug}>{d.drug}</option>)}
+                </select>
               </label>
-            </div>}
-            <button disabled={asking} className="rounded bg-bottle px-6 py-3 text-lg font-bold text-linen hover:bg-ink disabled:opacity-60 sm:col-start-1 sm:w-fit">
-              {asking ? "Counting" : "Count patients"}
-            </button>
-          </fieldset>
-          {!live && <p className="mt-6 max-w-[60ch] text-lg">This copy of the page has no patients behind it. Run the project on your computer with <code>--serve</code>, and the form works.</p>}
-        </form>
-        <div className="min-h-48 rounded-md bg-linen p-6" aria-live="polite">
-          {answer === null && <p className="text-quiet">The answer appears here.</p>}
-          {typeof answer === "string" && <p className="text-lg">{answer}</p>}
-          {answer !== null && typeof answer !== "string" && (
-            <div className="appear">
-              <p className={`font-sign text-8xl leading-none ${answer.status === "counted" ? "" : "text-alarm"}`}>
-                {answer.status === "counted" ? whole(answer.patients!) : answer.status === "refused" ? "Refused" : "Blocked"}
-              </p>
-              <p className="mt-3 text-lg">{answer.reason ?? "patients match."}</p>
-              {answer.status !== "withheld" && <p className="mt-2 text-quiet">{answer.twins} twins were asked first. All came out right.</p>}
-            </div>
+              <label>Lab test
+                <select name="lab" value={lab} onChange={(event) => setLab(event.target.value)} className={field}>
+                  <option value="">Any</option>
+                  {choices?.labs.map((l) => <option key={l.code} value={l.code}>{l.name ?? l.code}</option>)}
+                </select>
+              </label>
+              {lab && <div className="grid grid-cols-2 gap-3">
+                <label>Result
+                  <select name="side" className={field}>
+                    <option value="above">above</option>
+                    <option value="at_least">at least</option>
+                    <option value="below">below</option>
+                  </select>
+                </label>
+                <label>{unit ? `Limit in ${unit}` : "Limit"}
+                  <input name="limit" inputMode="decimal" required className={field} />
+                </label>
+              </div>}
+              <button disabled={asking} className="tag cursor-pointer sm:col-start-1 sm:w-fit">{asking ? "Asking the twins" : "Count patients"}</button>
+            </fieldset>
+            {!live && <p className="mt-6 max-w-[60ch] text-lg leading-snug">This copy of the page has no patients behind it. Run the project on your computer with <code>--serve</code>, and the form works.</p>}
+          </form>
+        </Patch>
+        <div aria-live="polite" className="min-h-[21rem]">
+          <ol className="space-y-1.5 text-xl leading-snug lg:text-2xl">
+            {["The question goes to an empty hospital first, where only twins live.", "If they all come out right, the real patients are counted.", "Under 10, the number stays hidden."].map((text, n) => (
+              <li key={text} className="flex gap-3"><span className="grid size-[1.45em] shrink-0 place-items-center rounded-full bg-cotton font-tall text-[0.85em] font-extrabold text-drape">{n + 1}</span>{text}</li>
+            ))}
+          </ol>
+          {typeof answer === "string" && <p className="appear mt-8 text-2xl font-bold">{answer}</p>}
+          {counted && (
+            <>
+              <Stitched as="p" text={counted.status === "counted" ? whole(counted.patients!) : counted.status === "refused" ? "Refused" : "Blocked"} pink={counted.status !== "counted"} seconds={1.1} oneLine className="mt-7 min-h-[9rem] text-[10rem] leading-none" />
+              <p key={JSON.stringify(counted)} className="appear mt-2 text-xl leading-snug">{counted.reason ?? "patients match."}{counted.status !== "withheld" && ` ${counted.twins} twins were asked first, and all came out right.`}</p>
+            </>
           )}
         </div>
       </div>

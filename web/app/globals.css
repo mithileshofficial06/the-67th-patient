@@ -1,46 +1,132 @@
 @import "tailwindcss";
 
-/* The colours of an old hospital corridor: pale wall, green paint up to the shoulder, a dark line between them. */
+/* An operating table: green drape, white cotton, and the pink of hand disinfectant for everything that is made up or wrong. */
 :root {
   color-scheme: light;
-  --wall: #e6ede6;
-  --paint: #c3d6ca;
-  --bottle: #17463c;
-  --blanket: #86ab99;
-  --ink: #10231e;
-  --quiet: #45615a;
-  --linen: #fbfcf8;
-  --alarm: #bf2f1b;
+  --drape: #14584f;
+  --cotton: #faf6eb;
+  --mint: #d3e7df;
+  --pink: #ff4280;
+  --rose: #d3175a;
+  --print: #17201e;
 }
 
 @theme inline {
-  --color-wall: var(--wall);
-  --color-paint: var(--paint);
-  --color-bottle: var(--bottle);
-  --color-blanket: var(--blanket);
-  --color-ink: var(--ink);
-  --color-quiet: var(--quiet);
-  --color-linen: var(--linen);
-  --color-alarm: var(--alarm);
-  --font-sans: var(--font-text), system-ui, sans-serif;
-  --font-sign: var(--font-tall), Impact, sans-serif;
+  --color-drape: var(--drape);
+  --color-cotton: var(--cotton);
+  --color-mint: var(--mint);
+  --color-pink: var(--pink);
+  --color-rose: var(--rose);
+  --color-print: var(--print);
+  --font-tall: var(--font-tall-face), Impact, sans-serif;
+  --font-sans: var(--font-text-face), system-ui, sans-serif;
+  --font-print: var(--font-print-face), "Arial Narrow", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #0d3f38 var(--drape);
 }
 
 body {
-  background: var(--wall);
-  color: var(--ink);
+  position: relative;
+  background: var(--drape);
+  color: var(--cotton);
   font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* The drape: folds from the package it came in, with the weave of its threads on top. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/art/weave.webp) 0 0 / 320px, url(/art/folds.webp) 0 0 / max(100vw, 1100px) auto;
+  background-blend-mode: overlay;
+}
+
+::selection {
+  background: var(--pink);
+  color: white;
 }
 
 :focus-visible {
-  outline: 3px solid var(--bottle);
-  outline-offset: 2px;
+  outline: 3px solid white;
+  outline-offset: 3px;
 }
 
-/* Somebody is wheeled into the 67th bed. */
-@keyframes wheel-in {
+/* A piece of white cotton that is sewn on. */
+.patch {
+  position: relative;
+  border-radius: 5px;
+  background: linear-gradient(rgb(251 248 238 / 0.87), rgb(251 248 238 / 0.87)), url(/art/weave.webp) 0 0 / 300px;
+  color: var(--print);
+  box-shadow: 0 1px 1px rgb(0 22 18 / 0.55), 2px 6px 12px rgb(0 22 18 / 0.34);
+}
+
+.patch :focus-visible {
+  outline-color: var(--rose);
+}
+
+/* Something to press. */
+.tag {
+  position: relative;
+  display: inline-block;
+  border-radius: 4px;
+  background: linear-gradient(rgb(211 23 90 / 0.88), rgb(211 23 90 / 0.88)), url(/art/weave.webp) 0 0 / 300px;
+  padding: 0.85rem 1.7rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: white;
+  box-shadow: 0 1px 1px rgb(0 22 18 / 0.55), 2px 6px 11px rgb(0 22 18 / 0.36);
+  transition: translate 160ms, box-shadow 160ms;
+}
+
+.tag.quiet {
+  background: linear-gradient(rgb(251 248 238 / 0.87), rgb(251 248 238 / 0.87)), url(/art/weave.webp) 0 0 / 300px;
+  color: var(--print);
+}
+
+.tag::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed rgb(255 255 255 / 0.62);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.tag.quiet::after {
+  border-color: rgb(20 88 79 / 0.55);
+}
+
+.tag:hover {
+  translate: 0 -2px;
+  box-shadow: 0 2px 2px rgb(0 22 18 / 0.45), 4px 11px 18px rgb(0 22 18 / 0.36);
+}
+
+.tag:active {
+  translate: 0 1px;
+}
+
+.tag:disabled {
+  opacity: 0.6;
+}
+
+/* What the label printer writes on a wristband: it comes out from left to right. */
+@keyframes print {
   from {
-    transform: translateX(260%);
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% 0);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(115%) rotate(5deg);
   }
   to {
     transform: none;
@@ -50,28 +136,81 @@ body {
 @keyframes appear {
   from {
     opacity: 0;
+    translate: 0 6px;
   }
   to {
     opacity: 1;
+    translate: 0 0;
   }
 }
 
-.wheel-in {
-  animation: wheel-in 700ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
+.print {
+  display: block;
+  animation: print 620ms cubic-bezier(0.3, 0.1, 0.4, 1) both;
+}
+
+.slide-in {
+  animation: slide-in 850ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
 }
 
 .appear {
-  animation: appear 350ms ease-out both;
+  animation: appear 420ms ease-out both;
 }
 
-.appear-late {
-  animation: appear 350ms ease-out 450ms both;
+/* A strip of paper with one bad row on it. The mistake gets marked after the strip has landed. */
+.strip {
+  border-radius: 2px;
+  background: linear-gradient(rgb(251 248 238 / 0.93), rgb(251 248 238 / 0.93)), url(/art/weave.webp) 0 0 / 300px;
+  color: var(--print);
+  box-shadow: 0 1px 1px rgb(0 22 18 / 0.5), 1px 4px 8px rgb(0 22 18 / 0.3);
+  opacity: 0;
+}
+
+.strip mark {
+  background: linear-gradient(var(--rose), var(--rose)) 0 0 / 0 100% no-repeat;
+  border-radius: 2px;
+  padding: 0 0.22em;
+  color: inherit;
+}
+
+.seen .strip {
+  animation: land 520ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
+}
+
+.seen .strip mark {
+  animation: mark 380ms ease-out both;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    translate: 60px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes mark {
+  to {
+    background-size: 100% 100%;
+    color: white;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wheel-in,
-  .appear,
-  .appear-late {
+  html {
+    scroll-behavior: auto;
+  }
+  .seen .strip,
+  .seen .strip mark {
+    animation-duration: 1ms;
+    animation-delay: 0ms !important;
+  }
+  .print,
+  .slide-in,
+  .appear {
     animation: none;
   }
 }

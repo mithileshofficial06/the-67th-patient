@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next, League_Gothic } from "next/font/google";
+import { Big_Shoulders, Sofia_Sans, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import "./globals.css";
 
-const text = Atkinson_Hyperlegible_Next({ variable: "--font-text", subsets: ["latin"] });
-const tall = League_Gothic({ variable: "--font-tall", subsets: ["latin"] });
+const tall = Big_Shoulders({ variable: "--font-tall-face", subsets: ["latin"] });
+const text = Sofia_Sans({ variable: "--font-text-face", subsets: ["latin"] });
+const print = Sofia_Sans_Extra_Condensed({ variable: "--font-print-face", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "The 67th Patient",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${text.variable} ${tall.variable} antialiased`}>
+    <html lang="en" className={`${tall.variable} ${text.variable} ${print.variable} antialiased`}>
       <body>{children}</body>
     </html>
   );

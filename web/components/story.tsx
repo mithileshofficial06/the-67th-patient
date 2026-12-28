@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import type { Bug, Report } from "@/lib/run";
 import { Ask } from "./ask";
-import { Books } from "./books";
-import { Subtract } from "./subtract";
-import { TwinList } from "./twin-list";
-import { Ward } from "./ward";
+import { BadRows } from "./bad-rows";
+import { BreakIt } from "./break-it";
+import { Count } from "./count";
+import { Hero } from "./hero";
+import { Journey } from "./journey";
+import { Limit } from "./limit";
+import { Patch } from "./sewn";
+import { TwinPairs } from "./twin-pairs";
 
 /** Shows a saved run. If the page is opened from the Python server, it shows that server's last run instead. */
 export function Story({ savedReport, savedBugs }: { savedReport: Report; savedBugs: Bug[] }) {
@@ -31,24 +35,23 @@ export function Story({ savedReport, savedBugs }: { savedReport: Report; savedBu
 
   return (
     <>
-      <header className="flex items-baseline justify-between px-6 pt-5 lg:px-12">
-        <p className="font-sign text-3xl leading-none">The 67th Patient</p>
-        <a className="underline decoration-bottle/40 underline-offset-4 hover:decoration-bottle" href="https://github.com/mithileshofficial06/the-67th-patient">
-          Code on GitHub
-        </a>
-      </header>
       <main>
-        <Ward report={report} bugs={bugs} />
-        <TwinList twins={report.twins} />
-        {report.files && <Books report={report} />}
+        <Hero report={report} />
+        <Journey report={report} />
+        <TwinPairs report={report} />
+        <BreakIt report={report} bugs={bugs} />
+        <BadRows />
+        {report.files && <Count report={report} />}
         <Ask live={live} />
-        <Subtract />
+        <Limit />
       </main>
-      <footer className="border-t border-bottle/25 px-6 py-8 text-quiet lg:px-12">
-        Nobody in this data is real. It is the{" "}
-        <a className="underline underline-offset-4" href="https://synthea.mitre.org/downloads">Coherent Data Set</a> by MITRE,{" "}
-        <a className="underline underline-offset-4" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {live ? "You are looking at your own last run" : "Saved from a run on the official data"},{" "}
-        {new Date(report.finished).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+      <footer className="px-5 pb-10 sm:px-10 lg:px-[4vw]">
+        <Patch className="px-7 py-6 text-lg leading-snug">
+          Nobody in this data is real. It is the{" "}
+          <a className="underline underline-offset-4" href="https://synthea.mitre.org/downloads">Coherent Data Set</a> by MITRE,{" "}
+          <a className="underline underline-offset-4" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {live ? "You are looking at your own last run" : "Saved from a run on the official data"},{" "}
+          {new Date(report.finished).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+        </Patch>
       </footer>
     </>
   );
