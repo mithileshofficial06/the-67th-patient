@@ -1,0 +1,23 @@
+# never upload patient data, the secret key or anything a run writes
+*.csv
+!tests/**/expected.csv
+*.zip
+*.duckdb
+*.wal
+secret.key
+out/
+data/
+
+.venv/
+__pycache__/
+.pytest_cache/
+
+# private working notes
+CLAUDE.md
+PROGRESS.md
+
+# web page: installed packages, build files and notes that Next.js writes itself
+node_modules/
+.next/
+web/AGENTS.md
+.vercel

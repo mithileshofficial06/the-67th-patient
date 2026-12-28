@@ -1,0 +1,19 @@
+{
+  "same_unit_different_spelling": {
+    "[iU]/L": "U/L",
+    "IU/L": "U/L",
+    "percent": "%"
+  },
+  "convert": [
+    {"code": "4548-4", "from": "mmol/mol", "to": "%", "times": 0.09148, "plus": 2.152,
+     "why": "HbA1c is reported in % or in mmol/mol. This is the standard NGSP formula."},
+    {"code": "33914-3", "from": "mL/min", "to": "mL/min/{1.73_m2}", "times": 1, "plus": 0,
+     "why": "This test is always given per 1.73 m2 of body surface. Only the label was shortened."},
+    {"code": "10834-0", "from": "g/L", "to": "g/dL", "times": 1, "plus": 0, "below": 10,
+     "why": "Globulin is 20 to 35 g/L in a healthy person. Values of 2 to 4 are g/dL with the wrong label."},
+    {"code": "10834-0", "from": "g/L", "to": "g/dL", "times": 0.1, "plus": 0, "at_least": 10,
+     "why": "A true g/L value, divided by 10 to get g/dL."}
+  ],
+  "standard_unit": {"4548-4": "%"},
+  "possible_range": {"4548-4": [2, 25]}
+}

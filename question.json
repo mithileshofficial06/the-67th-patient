@@ -1,0 +1,7 @@
+{
+  "text": "How many patients aged 18 or over when they started metformin, with type 2 diabetes, had at least one HbA1c above 5.7% after their first metformin date?",
+  "first_drug": "metformin",
+  "age_on_day_one": {"at_least": 18},
+  "diagnosis": "44054006",
+  "lab": {"code": "4548-4", "unit": "%", "above": 5.7, "when": "after day one"}
+}

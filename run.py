@@ -1,0 +1,84 @@
+"""The 67th Patient. One command runs everything:
+
+    python run.py path/to/folder              clean, hide, test and answer
+    python run.py path/to/folder --break age  plant one bug and watch it get caught
+    python run.py path/to/folder --break all  plant every bug, one at a time
+    python run.py path/to/folder --serve      run, then open the query page
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from core import pipeline, private
+from core.load import FolderError
+from core.question import QuestionError
+
+HERE = Path(__file__).parent
+
+
+def show(report):
+    twins = report["twins"]
+    print(f"\n{report['question']}\n")
+    for file in report.get("files", []):
+        aside = "; ".join(f"{n:,} {reason}" for reason, n in file["set_aside"].items()) or "none"
+        print(f"  {file['file']:<18}{file['rows']:>11,} rows   {file['kept']:>11,} kept   set aside: {aside}")
+    print(f"\n  Hidden twins right   {sum(t['right'] for t in twins)} of {len(twins)}")
+    if "leaks" in report:
+        print(f"  Personal details     {report['leaks']} found in the output")
+    print(f"  Time                 {report['seconds']} seconds\n")
+    if report["status"] == "released":
+        print(f"  ANSWER: {report['answer']} patients\n")
+    elif report["status"] == "refused":
+        print("  REFUSED: fewer than 10 patients match, so the number is not shown.\n")
+    else:
+        print("  ANSWER WITHHELD. The pipeline failed its own test:")
+        for problem in report["problems"]:
+            print(f"    - {problem}")
+        print()
+
+
+def show_bugs(folder, q, key, wanted, out):
+    print("\nPlanting bugs, one at a time. An ordinary pipeline would print its number either way.\n")
+    results = []
+    for bug in pipeline.try_bugs(folder, q, key, wanted):
+        results.append(bug)
+        number = f"still {bug['number_in_public']}" if bug["same_number"] else "changed"
+        print(f"  {'BLOCKED' if bug['caught'] else 'MISSED ':<9}{bug['key']:<16}{number:<10}  {bug['what']}")
+        if bug["caught"]:
+            print(f"{'':<11}caught by {bug['problems'][0]}")
+    if not results:
+        sys.exit(f"There is no bug called {wanted!r}. Use --break all to see them.")
+    silent = [bug for bug in results if bug["same_number"]]
+    print(f"\n  {len(silent)} of {len(results)} broken versions print the same number as the correct one.")
+    print(f"  {sum(b['caught'] for b in results)} of {len(results)} were blocked.\n")
+    if wanted == "all":
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "bugs.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="A clinical data pipeline that tests itself on every run.")
+    parser.add_argument("folder", type=Path, help="folder with patients.csv, conditions.csv, medications.csv and observations.csv")
+    parser.add_argument("--question", type=Path, default=HERE / "question.json", help="the research question (default: question.json)")
+    parser.add_argument("--out", type=Path, default=HERE / "out", help="where to write the results (default: out)")
+    parser.add_argument("--break", dest="bug", metavar="BUG", help="plant one bug, or 'all'")
+    parser.add_argument("--serve", action="store_true", help="open the query page after the run")
+    args = parser.parse_args()
+    key = private.secret_key(HERE / "secret.key")
+    try:
+        q = json.loads(args.question.read_text(encoding="utf-8"))
+        if args.bug:
+            return show_bugs(args.folder, q, key, args.bug, args.out)
+        report = pipeline.run(args.folder, args.out, q, key)
+    except (FolderError, QuestionError, FileNotFoundError) as error:
+        sys.exit(f"Cannot run: {error}")
+    show(report)
+    if args.serve:
+        from core.api import serve
+        serve(args.out)
+    sys.exit(1 if report["status"] == "withheld" else 0)
+
+
+if __name__ == "__main__":
+    main()
