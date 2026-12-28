@@ -169,10 +169,10 @@ def run(folder, out, q, key):
             rows = work["db"].execute("SELECT file, line, problem FROM set_aside ORDER BY file, line").fetchall()
             with open(out / "set_aside.csv", "w", newline="", encoding="utf-8") as file:
                 csv.writer(file).writerows([("file", "line", "reason"), *rows])
-            released = private.texts_in_store(work["db"], out / "store.duckdb") + [json.dumps(report), *(row[2] for row in rows)]
+            released = private.texts_in_store(work["db"], out / "store.duckdb") | {text: False for text in [json.dumps(report), *(row[2] for row in rows)]}
             report["leaks"] = private.find_leaks(private.personal_details(work["db"]), released)
             if report["leaks"]:
-                report["problems"] = [f"{report['leaks']} personal details were found in the output"]
+                report["problems"] = [f"personal details found in the output: {report['leaks']}"]
                 clear_old_results(out)
             elif result["count"] < private.SMALLEST_GROUP:
                 report["status"] = "refused"

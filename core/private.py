@@ -114,11 +114,15 @@ def personal_details(db):
 
 
 def find_leaks(details, texts):
-    """Look for any personal detail in the text we are about to release. Returns how many were found."""
+    """Look for personal details in the text we are about to release. Returns how many were found.
+
+    The texts come as {text: whether at least ten patients share it}. A shared word such as "brown" can be the colour of
+    a sample and a surname as well, and does not point at anyone. The same word in only one patient's rows might.
+    """
     found = set()
-    for text in texts:
-        text = str(text).lower()
-        if text in details:
+    for text, shared in texts.items():
+        text = text.lower()
+        if text in details and not shared:
             found.add(text)
         # a word such as "brown" can be a surname and a medical word, so single words count only with a digit in them
         found |= {word for word in re.findall(r"[a-z0-9-]{4,}", text) if any(c.isdigit() for c in word) and word in details}
@@ -126,11 +130,14 @@ def find_leaks(details, texts):
 
 
 def texts_in_store(db, path):
-    """Every different piece of text in the finished store."""
+    """Every different piece of text in the finished store: {text: whether at least ten patients share it}."""
     db.execute(f"ATTACH {sql_text(path)} AS check_store (READ_ONLY)")
     columns = db.execute("""SELECT table_name, column_name FROM information_schema.columns
         WHERE table_catalog = 'check_store' AND data_type = 'VARCHAR'""").fetchall()
-    texts = [row[0] for table, column in columns
-             for row in db.execute(f"SELECT DISTINCT {column} FROM check_store.{table} WHERE {column} IS NOT NULL").fetchall()]
+    texts = {}
+    for table, column in columns:
+        for text, shared in db.execute(f"""SELECT {column}, count(DISTINCT patient_id) >= {SMALLEST_GROUP}
+                FROM check_store.{table} WHERE {column} IS NOT NULL GROUP BY 1""").fetchall():
+            texts[text] = shared and texts.get(text, True)
     db.execute("DETACH check_store")
     return texts

@@ -46,7 +46,7 @@ def test_a_leak_blocks_the_answer(hospital, run, monkeypatch):
         hospital.test(patient, code="8251-1", name="Note", value=f"SSN {row['SSN']}", unit="", kind="text")
     result = run(hospital)
     assert (result.status, result.answer) == ("withheld", None)
-    assert result.problems == ["12 personal details were found in the output"]
+    assert result.problems == ["personal details found in the output: 12"]
     assert [file.name for file in result.out.iterdir()] == ["report.json"]
 
 
@@ -100,11 +100,25 @@ def test_text_shared_by_ten_patients_stays_and_rarer_text_goes(hospital, run):
     assert words == {None, "Never smoker"}
 
 
+def test_a_surname_that_is_also_an_ordinary_word(hospital, run, monkeypatch):
+    """A patient called Brown must not block a hospital where ten people have a brown sample. A note about one person still does."""
+    patients = hospital.matching(12)
+    hospital.rows["patients"][0]["LAST"] = "Brown"
+    for patient in patients:
+        hospital.test(patient, code="5778-6", name="Colour", value="Brown", unit="", kind="text")
+    assert run(hospital).answer == 12
+
+    monkeypatch.setattr(private, "hide_rare_text", lambda db: 0)
+    hospital.rows["patients"][1]["LAST"] = "Silver"
+    hospital.test(patients[1], code="8251-1", name="Note", value="Silver", unit="", kind="text")
+    assert run(hospital).problems == ["personal details found in the output: 1"]
+
+
 @pytest.mark.parametrize("text, leaks", [
     ("nothing here", 0), ("999-01-0001", 1), ("ssn is 999-01-0001.", 1), ("testlast1", 1), ("999-01-00011", 0), ("Brown discharge", 0),
 ])
 def test_find_leaks(text, leaks):
-    assert private.find_leaks({"999-01-0001", "testlast1", "brown"}, [text]) == leaks
+    assert private.find_leaks({"999-01-0001", "testlast1", "brown"}, {text: False}) == leaks
 
 
 def test_the_key_is_made_once(tmp_path):
