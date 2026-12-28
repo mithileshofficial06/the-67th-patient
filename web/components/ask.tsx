@@ -112,7 +112,7 @@ export function Ask({ live }: { live: boolean }) {
               </div>}
               <button disabled={asking} className="tag cursor-pointer sm:col-start-1 sm:w-fit">{asking ? "Asking" : "Count patients"}</button>
             </fieldset>
-            {!live && <p className="mt-6 max-w-[60ch] text-lg leading-snug">This copy of the page has no patients behind it. Run the project on your computer with <code>--serve</code>, and the form works.</p>}
+            {!live && <p className="mt-6 max-w-[60ch] text-lg leading-snug">This copy of the page has no patients behind it. <a className="underline underline-offset-4" href="https://github.com/mithileshofficial06/the-67th-patient#run-it">Run the project on your computer</a> with <code>--serve</code>, and the form works.</p>}
           </form>
         </Patch>
         <div aria-live="polite" className="min-h-[21rem]">

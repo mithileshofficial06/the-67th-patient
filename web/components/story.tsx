@@ -52,7 +52,8 @@ export function Story({ savedReport, savedBugs }: { savedReport: Report; savedBu
           Nobody in this data is real. It is the{" "}
           <a className="underline underline-offset-4" href="https://synthea.mitre.org/downloads">Coherent Data Set</a> by MITRE,{" "}
           <a className="underline underline-offset-4" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {live ? "You are looking at your own last run" : "Saved from a run on the official data"},{" "}
-          {new Date(report.finished).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+          {new Date(report.finished).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. The code is{" "}
+          <a className="underline underline-offset-4" href="https://github.com/mithileshofficial06/the-67th-patient">on GitHub</a>.
         </Patch>
       </footer>
     </>

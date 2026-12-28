@@ -8,15 +8,15 @@ import { runFor } from "@/lib/run-for";
 export function Counting({ text }: { text: string }) {
   const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const goal = Number(text.replaceAll(",", ""));
+    const goal = Number(text.replaceAll(",", "")), number = box.current!;
     if (!goal) return;
     let stop = () => {};
     const eyes = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       eyes.disconnect();
-      stop = runFor(1.1, (part) => (box.current!.textContent = whole(Math.round(goal * part))));
+      stop = runFor(1.1, (part) => (number.textContent = whole(Math.round(goal * part))));
     }, { threshold: 0.5 });
-    eyes.observe(box.current!);
+    eyes.observe(number);
     return () => {
       eyes.disconnect();
       stop();
@@ -37,13 +37,13 @@ const DATE = /\d{4}-\d\d-\d\d/, DAY = 86400000, LETTERS = "0123456789abcdef";
 export function Changing({ was, now }: { was: string; now: string }) {
   const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const [from, to] = [was, now].map((text) => Date.parse(text.match(DATE)?.[0] ?? ""));
+    const [from, to] = [was, now].map((text) => Date.parse(text.match(DATE)?.[0] ?? "")), words = box.current!;
     return runFor(1.5, (part) => {
-      if (part === 0) box.current!.textContent = was;
-      else if (from) box.current!.textContent = now.replace(DATE, new Date(Math.round((from + (to - from) * part) / DAY) * DAY).toISOString().slice(0, 10));
+      if (part === 0) words.textContent = was;
+      else if (from) words.textContent = now.replace(DATE, new Date(Math.round((from + (to - from) * part) / DAY) * DAY).toISOString().slice(0, 10));
       else {
         const done = Math.round(part * now.length), rest = Math.round(was.length + (now.length - was.length) * part) - done;
-        box.current!.textContent = now.slice(0, done) + Array.from({ length: Math.max(0, rest) }, () => LETTERS[Math.floor(Math.random() * 16)]).join("");
+        words.textContent = now.slice(0, done) + Array.from({ length: Math.max(0, rest) }, () => LETTERS[Math.floor(Math.random() * 16)]).join("");
       }
     }, 0.6);
   }, [was, now]);
