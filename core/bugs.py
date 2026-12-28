@@ -55,6 +55,7 @@ def make_bugs(q, words):
         add("other-test", "forgets to check which lab test it is", ("matches", f"r.code = '{lab['code']}'", "true"))
         add("average", "uses the average result, not any result", ("matches", test, f"(SELECT avg(r.value) FROM p_results r WHERE {rest}) {sign} {limit}"))
         add("latest", "uses the latest result only", ("matches", test, f"(SELECT arg_max(r.value, r.day) FROM p_results r WHERE {rest}) {sign} {limit}"))
+        add("first-result", "uses the first result only", ("matches", test, f"(SELECT arg_min(r.value, r.day) FROM p_results r WHERE {rest}) {sign} {limit}"))
         add("rows", "counts test results, not patients", ("matches", "\nWHERE ", f"\nJOIN p_results r ON {found}\nWHERE "))
         add("units", "ignores units", ("units", "u.from_unit = o.unit_in_file", "false"), ("results", "l.unit IS DISTINCT FROM s.unit", "false"))
         add("repeats", "keeps repeated rows", ("results", repeated, ""))

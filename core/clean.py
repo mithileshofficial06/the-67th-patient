@@ -90,10 +90,10 @@ FROM (SELECT line, tidy(PATIENT) AS patient, tidy(ENCOUNTER) AS visit, valid_cod
 LEFT JOIN unit_rules u ON u.code IN (o.code, 'any') AND u.from_unit = o.unit_in_file AND NOT o.is_text
                       AND o.number >= u.at_least AND o.number < u.below""",
 
-    # The right unit is the one in units.json, or else the unit most rows of that test use.
+    # The right unit is the one in units.json, or else the one most rows of that test use. Some tests have none.
     "standard_units": """
 CREATE OR REPLACE TABLE standard_units AS
-SELECT code, coalesce(any_value(f.unit), mode(l.unit)) AS unit
+SELECT code, coalesce(any_value(f.unit), nullif(mode(coalesce(l.unit, '')), '')) AS unit
 FROM lab_rows l LEFT JOIN fixed_units f USING (code)
 WHERE NOT is_text GROUP BY code""",
 

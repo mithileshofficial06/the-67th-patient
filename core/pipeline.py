@@ -12,8 +12,8 @@ import duckdb
 
 from . import clean, private
 from .bugs import make_bugs, plant
-from .load import NEEDED, insert, load
-from .question import check, question_steps
+from .load import NEEDED, check_folder, insert, load
+from .question import QuestionError, check, question_steps
 from .twins import borrow_words, check_twins, make_twins, twin_rows
 
 FILES = {"patients": "people", "conditions": "diagnoses", "medications": "prescriptions", "observations": "results"}
@@ -23,6 +23,7 @@ FILES = {"patients": "people", "conditions": "diagnoses", "medications": "prescr
 def work_space(folder, q, key):
     """Load the folder with the twins mixed in. Everything here is private and is deleted afterwards."""
     q = check(q)
+    check_folder(folder)
     temp = Path(tempfile.mkdtemp(prefix="patient67-"))
     db = duckdb.connect(config={"temp_directory": str(temp / "spill")})      # in memory, so raw data never reaches a database file
     try:
@@ -70,10 +71,22 @@ def check_books(work):
     return books
 
 
+def check_unit(work):
+    """The limit in the question must be in the unit that the real results are in."""
+    lab = work["q"].get("lab")
+    if lab:
+        unit = work["db"].execute("SELECT mode(coalesce(unit, '')) FROM lab_rows WHERE code = ? AND patient NOT IN (SELECT patient FROM twin_ids)",
+                                  [lab["code"]]).fetchone()[0]
+        if unit not in (None, lab["unit"]):
+            raise QuestionError(f"the question uses {lab['unit'] or 'no unit'}, but this folder gives {lab['code']} in {unit or 'no unit'}")
+
+
 def judge(work, bug=None):
     """Run the pipeline and test it with the twins. Returns the count of real patients and everything that went wrong."""
     db = work["db"]
     run_steps(work, bug)
+    if not bug:
+        check_unit(work)
     twins = check_twins(db, work["twins"])
     problems = [f"{t['name']}: {t['wrong']}" for t in twins if not t["right"]]
 

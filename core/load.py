@@ -124,7 +124,8 @@ def read_rows(path):
 
 def copy_with_twins(source_path, target_path, header, twin_rows):
     """Copy one CSV and spread the twins' rows through it. Returns the number of real rows and the unreadable lines."""
-    twin_lines = [b"0," + as_csv_line(row) for row in twin_rows]
+    # real rows have their line number in the file. The twins are not in the file, so theirs are below zero.
+    twin_lines = [b"%d,%b" % (n - len(twin_rows), as_csv_line(row)) for n, row in enumerate(twin_rows)]
     rows, unreadable = 0, []
     with open(source_path, "rb") as source, open(target_path, "wb") as target:
         average = max(1, len(source.readline()))

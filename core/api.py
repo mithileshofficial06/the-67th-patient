@@ -46,12 +46,14 @@ def make_app(out, key):
         return result["problems"], len(result["twins"])
 
     def ask(q):
-        q = check(q)
         with open_store() as db:
-            if "lab" in q:
-                unit = db.execute("SELECT any_value(unit) FROM p_results WHERE code = ?", [q["lab"]["code"]]).fetchone()[0]
-                if q["lab"].setdefault("unit", unit or "") != (unit or ""):
+            if isinstance(q.get("lab"), dict):
+                # a missing unit is filled in here, and the answer shows which one was used
+                unit = db.execute("SELECT any_value(unit) FROM p_results WHERE code = ?", [str(q["lab"].get("code"))]).fetchone()[0] or ""
+                q = q | {"lab": {"unit": unit} | q["lab"]}
+                if q["lab"]["unit"] != unit:
                     raise QuestionError(f"results of this test are stored in {unit or 'no unit'}, not {q['lab']['unit']}")
+            q = check(q)
             problems, twins = twins_say(json.dumps(q, sort_keys=True))
             answer = {"question": q, "twins": twins, "patients": None}
             if problems:

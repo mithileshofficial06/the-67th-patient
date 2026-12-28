@@ -50,8 +50,8 @@ def number(value):
 
 def age(value):
     years = number(value)
-    if not isinstance(years, int) or not 1 <= years <= 90:      # everyone over 90 is stored as 90
-        raise QuestionError(f"an age limit must be a whole number from 1 to 90, not {value!r}")
+    if not isinstance(years, int) or not 2 <= years <= 90:      # everyone over 90 is stored as 90
+        raise QuestionError(f"an age limit must be a whole number from 2 to 90, not {value!r}")
     return years
 
 
@@ -87,9 +87,9 @@ def check(q):
             raise QuestionError(f"when must be one of: {', '.join(WHEN)}")
         if WHEN[when] and "first_drug" not in q:
             raise QuestionError(f"'{when}' needs first_drug, because day one is the first day of that drug")
-        tidy["lab"] = {"code": code(lab.get("code", "")), name: limit, "when": when}
-        if lab.get("unit"):
-            tidy["lab"]["unit"] = str(lab["unit"])
+        if "unit" not in lab:
+            raise QuestionError(f'lab needs a unit, because {limit} means nothing without one. Use "" for a test that has none')
+        tidy["lab"] = {"code": code(lab.get("code", "")), "unit": str(lab["unit"]), name: limit, "when": when}
     if "sex" in q:
         if q["sex"] not in ("F", "M"):
             raise QuestionError("sex must be F or M")
