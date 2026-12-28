@@ -174,15 +174,15 @@ export function Journey({ report }: { report: Report }) {
             <p key={at} className="appear mt-3 max-w-[58ch] text-lg leading-snug text-mint sm:text-xl lg:text-[min(1.65rem,3svh)]">{step.text}</p>
           </div>
           <div className="relative">
-            <dl key={at} className="appear flex flex-wrap content-start gap-x-8 gap-y-3 lg:block lg:space-y-4 lg:pt-3">
+            <dl key={at} className="appear flex flex-wrap content-start gap-x-8 gap-y-3 lg:block lg:space-y-2.5 lg:pt-1">
               {step.facts.map(([number, words]) => (
                 <div key={words} className="lg:flex lg:items-baseline lg:gap-4">
                   <dd className="font-tall text-4xl leading-none font-extrabold whitespace-nowrap lg:text-[clamp(2.4rem,3.6vw,4.4rem)]"><Counting text={number} /></dd>
-                  <dt className="text-base leading-tight text-mint lg:text-2xl">{words}</dt>
+                  <dt className="text-base leading-tight text-mint lg:text-[min(1.5rem,1.4vw)]">{words}</dt>
                 </div>
               ))}
             </dl>
-            <p className="mt-6 flex items-center gap-5 max-lg:hidden">
+            <p className="mt-5 flex items-center gap-5 max-lg:hidden">
               {turned ? <a className="tag" href="#twins">Meet the others</a> : <button className="tag cursor-pointer" onClick={() => go(at + 1)}>Next: {all[at + 1].name}</button>}
               {at === 0 && <span className="flex items-center gap-2 text-lg text-mint">or keep scrolling <Down /></span>}
             </p>

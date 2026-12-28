@@ -22,7 +22,13 @@ export function Counting({ text }: { text: string }) {
       stop();
     };
   }, [text]);
-  return <span ref={box}>{text}</span>;
+  // the finished number keeps the room free, so that nothing around it jumps while it counts
+  return (
+    <span className="relative inline-block whitespace-nowrap">
+      <span className="invisible" aria-hidden>{text}</span>
+      <span ref={box} className="absolute inset-0">{text}</span>
+    </span>
+  );
 }
 
 const DATE = /\d{4}-\d\d-\d\d/, DAY = 86400000, LETTERS = "0123456789abcdef";
