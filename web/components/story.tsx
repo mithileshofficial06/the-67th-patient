@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Bug, Report } from "@/lib/run";
+import type { Bug, Report, SavedAnswers } from "@/lib/run";
 import { Ask } from "./ask";
 import { BadRows } from "./bad-rows";
 import { BreakIt } from "./break-it";
@@ -14,7 +14,7 @@ import { Patch } from "./sewn";
 import { TwinPairs } from "./twin-pairs";
 
 /** Shows a saved run. If the page is opened from the Python server, it shows that server's last run instead. */
-export function Story({ savedReport, savedBugs }: { savedReport: Report; savedBugs: Bug[] }) {
+export function Story({ savedReport, savedBugs, savedAnswers }: { savedReport: Report; savedBugs: Bug[]; savedAnswers: SavedAnswers }) {
   const [report, setReport] = useState(savedReport);
   const [bugs, setBugs] = useState<Bug[] | null>(savedBugs);
   const [live, setLive] = useState(false);
@@ -44,7 +44,7 @@ export function Story({ savedReport, savedBugs }: { savedReport: Report; savedBu
         <BreakIt report={report} bugs={bugs} />
         <BadRows />
         {report.files && <Count report={report} />}
-        <Ask live={live} />
+        <Ask live={live} saved={savedAnswers} />
         <Limit />
       </main>
       <footer className="px-5 pb-10 sm:px-10 lg:px-[4vw]">

@@ -2,16 +2,9 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { whole } from "@/lib/run";
+import { type Answer, type Choices, type SavedAnswers, whole } from "@/lib/run";
 import { Patch } from "./sewn";
 import { Stitched } from "./stitched";
-
-type Choices = {
-  diagnoses: { code: string; name: string; patients: number }[];
-  drugs: { drug: string; patients: number }[];
-  labs: { code: string; name: string; unit: string | null; patients: number }[];
-};
-type Answer = { status: "counted" | "refused" | "withheld"; patients: number | null; twins: number; reason?: string };
 
 const EXAMPLES: { name: string; ask: Record<string, string> }[] = [
   { name: "Diabetes", ask: { diagnosis: "44054006" } },
@@ -21,15 +14,25 @@ const EXAMPLES: { name: string; ask: Record<string, string> }[] = [
 
 const field = "mt-1 block w-full rounded border-2 border-drape/45 bg-white px-3 py-2 font-normal disabled:opacity-60";
 
-export function Ask({ live }: { live: boolean }) {
-  const [choices, setChoices] = useState<Choices | null>(null);
+/** Without a server there are saved answers only: the examples, and how many patients have one illness or take one drug. */
+function lookUp(query: URLSearchParams, saved: SavedAnswers): Answer | string {
+  if (saved.examples[query.toString()]) return saved.examples[query.toString()];
+  const asked = [...query];
+  if (asked.length === 0) return "Pick an illness, a drug or a lab test first.";
+  const [name, value] = asked[0];
+  const found = asked.length > 1 ? undefined : name === "diagnosis" ? saved.choices.diagnoses.find((d) => d.code === value) : saved.choices.drugs.find((d) => d.drug === value);
+  return found ? { status: "counted", patients: found.patients } : "This page only has saved answers, for one illness or one drug at a time. Run the project on your computer, and you can ask this too.";
+}
+
+export function Ask({ live, saved }: { live: boolean; saved: SavedAnswers }) {
+  const [fresh, setFresh] = useState<Choices | null>(null);
   const [lab, setLab] = useState("");
   const [answer, setAnswer] = useState<Answer | string | null>(null);
   const [asking, setAsking] = useState(false);
   const paper = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (live) fetch("/api/choices").then((reply) => (reply.ok ? reply.json() : null)).then(setChoices).catch(() => {});
+    if (live) fetch("/api/choices").then((reply) => (reply.ok ? reply.json() : null)).then(setFresh).catch(() => {});
   }, [live]);
 
   async function ask(event: FormEvent<HTMLFormElement>) {
@@ -38,6 +41,7 @@ export function Ask({ live }: { live: boolean }) {
     const query = new URLSearchParams();
     for (const name of ["diagnosis", "drug", "lab"]) if (form.get(name)) query.set(name, String(form.get(name)));
     if (form.get("lab")) query.set(String(form.get("side")), String(form.get("limit")));
+    if (!live) return setAnswer(lookUp(query, saved));
     setAsking(true);
     try {
       const reply = await fetch(`/api/count?${query}`);
@@ -58,6 +62,7 @@ export function Ask({ live }: { live: boolean }) {
     form.requestSubmit();
   }
 
+  const choices = live ? fresh : saved.choices;
   const examples = EXAMPLES.filter(({ ask }) => choices && (!ask.diagnosis || choices.diagnoses.some((d) => d.code === ask.diagnosis)) && (!ask.drug || choices.drugs.some((d) => d.drug === ask.drug)) && (!ask.lab || choices.labs.some((l) => l.code === ask.lab)));
   const unit = choices?.labs.find((l) => l.code === lab)?.unit;
   const counted = answer !== null && typeof answer !== "string" ? answer : null;
@@ -112,7 +117,7 @@ export function Ask({ live }: { live: boolean }) {
               </div>}
               <button disabled={asking} className="tag cursor-pointer sm:col-start-1 sm:w-fit">{asking ? "Asking" : "Count patients"}</button>
             </fieldset>
-            {!live && <p className="mt-6 max-w-[60ch] text-lg leading-snug">This copy of the page has no patients behind it. <a className="underline underline-offset-4" href="https://github.com/mithileshofficial06/the-67th-patient#run-it">Run the project on your computer</a> with <code>--serve</code>, and the form works.</p>}
+            {!live && <p className="mt-6 max-w-[60ch] text-lg leading-snug">This page has no patients behind it, only saved answers: one illness or one drug at a time. <a className="underline underline-offset-4" href="https://github.com/mithileshofficial06/the-67th-patient#run-it">Run the project on your computer</a>, and you can ask anything.</p>}
           </form>
         </Patch>
         <div aria-live="polite" className="min-h-[21rem]">
@@ -125,7 +130,7 @@ export function Ask({ live }: { live: boolean }) {
           {counted && (
             <>
               <Stitched as="p" text={counted.status === "counted" ? whole(counted.patients!) : counted.status === "refused" ? "Refused" : "Blocked"} pink={counted.status !== "counted"} seconds={1.1} oneLine className="mt-7 min-h-[9rem] text-[10rem] leading-none" />
-              <p key={JSON.stringify(counted)} className="appear mt-2 text-xl leading-snug">{counted.reason ?? "patients match."}{counted.status !== "withheld" && ` We asked ${counted.twins} made-up patients first, and all came out right.`}</p>
+              <p key={JSON.stringify(counted)} className="appear mt-2 text-xl leading-snug">{counted.reason ?? "patients match."}{counted.status !== "withheld" && (counted.twins ? ` We asked ${counted.twins} made-up patients first, and all came out right.` : " Saved from the run on the official data.")}</p>
             </>
           )}
         </div>

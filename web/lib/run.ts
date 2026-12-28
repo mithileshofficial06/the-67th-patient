@@ -1,4 +1,4 @@
-/** What core/pipeline.py writes to report.json and bugs.json. */
+/** What core/pipeline.py writes to report.json and bugs.json, and what core/api.py answers. */
 
 export type Twin = {
   name: string;
@@ -33,6 +33,17 @@ export type Bug = {
   problems: string[];
   number_in_public: number | null;
 };
+
+export type Choices = {
+  diagnoses: { code: string; name: string | null; patients: number }[];
+  drugs: { drug: string; patients: number }[];
+  labs: { code: string; name: string | null; unit: string | null; patients: number }[];
+};
+
+export type Answer = { status: "counted" | "refused" | "withheld"; patients: number | null; twins?: number; reason?: string };
+
+/** The questions behind "examples" are written like in the address of the query API. */
+export type SavedAnswers = { choices: Choices; examples: Record<string, Answer> };
 
 /** A problem reads "name of the twin: what went wrong". A few are about the whole run and have no twin. */
 export function readProblem(problem: string, twins: Twin[]) {

@@ -14,13 +14,17 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
+from fastapi.testclient import TestClient
+
 from core import pipeline
+from core.api import make_app
 from core.question import read_question
 from hospital import Hospital, sample
 
 KEY = b"a key that is only used for the pictures on the page"
 Q = read_question(ROOT / "question.json")
 LENA = "turns 18 on day one"
+EXAMPLES = ["diagnosis=44054006", "drug=metformin", "lab=4548-4&above=9"]      # the buttons above the form on the page
 STEPS = {
     "raw": {
         "person": "SELECT Id, FIRST, LAST, BIRTHDATE, SSN, ADDRESS FROM raw_patients WHERE Id = ?",
@@ -70,8 +74,16 @@ def bad_rows():
     return {"answer": report["answer"], "rows": rows}
 
 
+
+def answers():
+    """What the query API says about each illness, each drug and the examples. Like everywhere, nothing under 10 patients."""
+    api = TestClient(make_app(ROOT / "out", KEY))
+    return {"choices": api.get("/api/choices").json(), "examples": {ask: api.get(f"/api/count?{ask}").json() for ask in EXAMPLES}}
+
+
 if __name__ == "__main__":
     for name in ("report.json", "bugs.json"):
         shutil.copy(ROOT / "out" / name, HERE / name)
     write("lena.json", follow_lena(Path(sys.argv[1])))
     write("bad-rows.json", bad_rows())
+    write("answers.json", answers())
