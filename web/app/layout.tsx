@@ -1,29 +1,19 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, League_Gothic } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const text = Atkinson_Hyperlegible_Next({ variable: "--font-text", subsets: ["latin"] });
+const tall = League_Gothic({ variable: "--font-tall", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "The 67th Patient",
-  description: "A clinical data pipeline that tests itself on every run.",
+  description: "66 patients match. If a 67th shows up, the answer is blocked. A clinical data pipeline that tests itself in every run.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${text.variable} ${tall.variable} antialiased`}>
+      <body>{children}</body>
     </html>
   );
 }
