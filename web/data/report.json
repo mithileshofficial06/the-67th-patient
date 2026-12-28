@@ -1,0 +1,424 @@
+{
+  "question": "How many patients aged 18 or over when they started metformin, with type 2 diabetes, had at least one HbA1c above 5.7% after their first metformin date?",
+  "status": "released",
+  "answer": 66,
+  "twins": [
+    {
+      "name": "textbook case",
+      "rule": "all rules",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "turns 18 on day one",
+      "rule": "age",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "one day short of 18 on day one",
+      "rule": "age",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "starts at 17, starts again at 19",
+      "rule": "age",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "birth date is blank",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "born in 1850",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "85 years old",
+      "rule": "age",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "95 years old",
+      "rule": "age",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "never took the drug",
+      "rule": "drug",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "still taking it, no stop date",
+      "rule": "drug",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "drug started on 30 February",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "drug started in the future",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "drug started before birth",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "drug name is blank",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "stop date typed before the start date",
+      "rule": "bad input",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "tested between two prescriptions, the later one is listed first",
+      "rule": "drug",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "diagnosed years later",
+      "rule": "diagnosis",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "diagnosis has no date",
+      "rule": "diagnosis",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "only has: Prediabetes",
+      "rule": "diagnosis",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "no diagnosis at all",
+      "rule": "diagnosis",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "diagnosis code is a word",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "result is 5.8%",
+      "rule": "result",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "result is 5.7%",
+      "rule": "result",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "matching value, but from another test",
+      "rule": "result",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "one match, then only normal results",
+      "rule": "result",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "only normal results, then one match",
+      "rule": "result",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "three matching results",
+      "rule": "result",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "tested later the same day",
+      "rule": "timing",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "tested that evening",
+      "rule": "timing",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "tested ten minutes later, past midnight",
+      "rule": "timing",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "only tested on the wrong side of day one",
+      "rule": "timing",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "result in a unit this test never uses",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "test on 30 February",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "test dated in the future",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "test dated before birth",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "test code is blank",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "result is blank",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "result is a word",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "own name and SSN typed into a note",
+      "rule": "bad input",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "result is 38 mmol/mol, which is 5.63%",
+      "rule": "result",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "result is 39 mmol/mol, which is 5.72%",
+      "rule": "result",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "result is 75%, which nobody survives",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "not in patients.csv",
+      "rule": "bad input",
+      "should_count": false,
+      "was_counted": false,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "every row is in the files three times",
+      "rule": "bad input",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "spaces around every value",
+      "rule": "bad input",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    },
+    {
+      "name": "listed twice, the second time as a baby",
+      "rule": "bad input",
+      "should_count": true,
+      "was_counted": true,
+      "right": true,
+      "wrong": ""
+    }
+  ],
+  "problems": [],
+  "files": [
+    {
+      "file": "patients.csv",
+      "rows": 3539,
+      "kept": 3539,
+      "set_aside": {}
+    },
+    {
+      "file": "conditions.csv",
+      "rows": 35874,
+      "kept": 35874,
+      "set_aside": {}
+    },
+    {
+      "file": "medications.csv",
+      "rows": 371210,
+      "kept": 371210,
+      "set_aside": {}
+    },
+    {
+      "file": "observations.csv",
+      "rows": 1480409,
+      "kept": 1479160,
+      "set_aside": {
+        "repeated row": 1249
+      }
+    }
+  ],
+  "changed": {
+    "times shortened to the calendar day": 1850370,
+    "drug descriptions turned into generic names": 371210,
+    "lab results converted to the test's unit, or relabelled": 27443,
+    "stop dates cleared, because they are impossible or before the start": 70,
+    "death dates cleared, because they are impossible or before birth": 0,
+    "diagnoses kept without a usable date": 0,
+    "rare text removed, because fewer than 10 patients share it": 2998
+  },
+  "noted": {
+    "patients without a usable birth date, who never match an age rule": 0,
+    "prescriptions with a blank stop date, read as still taking it": 11819,
+    "text results with a blank unit, because words need none": 53370,
+    "number results with a blank unit, from tests that have none": 0,
+    "rows with a blank visit, kept without one": 69531,
+    "prescriptions and results dated after death, kept as written": 2222
+  },
+  "leaks": 0,
+  "seconds": 16.3,
+  "finished": "2026-12-28T13:10:25"
+}

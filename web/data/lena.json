@@ -1,0 +1,55 @@
+{
+  "raw": {
+    "person": {
+      "Id": "31f2431f-2a4d-4190-9d6d-047283c3df67",
+      "FIRST": "Lena455",
+      "LAST": "Silva426",
+      "BIRTHDATE": "1992-06-15",
+      "SSN": "999-81-7535",
+      "ADDRESS": "622 Hidden Twin Road"
+    },
+    "diagnosis": {
+      "START": "2010-05-16",
+      "CODE": "44054006",
+      "DESCRIPTION": "Diabetes"
+    },
+    "drug": {
+      "START": "2010-06-15T10:00:00Z",
+      "DESCRIPTION": "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet"
+    },
+    "result": {
+      "DATE": "2010-09-13T10:00:00Z",
+      "DESCRIPTION": "Hemoglobin A1c/Hemoglobin.total in Blood",
+      "VALUE": "7.7",
+      "UNITS": "%"
+    }
+  },
+  "clean": {
+    "drug": {
+      "day": "2010-06-15",
+      "drug": "metformin"
+    },
+    "result": {
+      "day": "2010-09-13",
+      "value": 7.7,
+      "unit": "%"
+    }
+  },
+  "hidden": {
+    "person": {
+      "patient_id": "Pfd561ca4fea3541f",
+      "days_back": 243
+    },
+    "diagnosis": {
+      "day": "2009-09-15",
+      "code": "44054006"
+    },
+    "drug": {
+      "day": "2009-10-15",
+      "age": 18
+    },
+    "result": {
+      "day": "2010-01-13"
+    }
+  }
+}

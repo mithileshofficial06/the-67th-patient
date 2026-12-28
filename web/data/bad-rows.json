@@ -1,0 +1,77 @@
+{
+  "answer": 40,
+  "rows": [
+    {
+      "file": "conditions.csv",
+      "line": 47,
+      "reason": "code is missing or not valid",
+      "text": "2009-01-01,,ab000000-0000-0000-0000-000000000001,5dcdbbf5-cbf2-553f-bbb7-3e723379a471,diabetes,Diabetes"
+    },
+    {
+      "file": "medications.csv",
+      "line": 47,
+      "reason": "date is before birth",
+      "text": "1901-01-01T09:30:00Z,,ab000000-0000-0000-0000-000000000001,,3c4de4cc-8560-5bc9-bebf-20e71c950c6a,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,,,,,,"
+    },
+    {
+      "file": "observations.csv",
+      "line": 47,
+      "reason": "date is missing or impossible",
+      "text": "2013-02-30T11:00:00Z,ab000000-0000-0000-0000-000000000001,f1969dee-9af6-5264-adb2-7d43cfc5bb9d,4548-4,Hemoglobin A1c,7.1,%,numeric"
+    },
+    {
+      "file": "observations.csv",
+      "line": 48,
+      "reason": "date is missing or impossible",
+      "text": "2999-01-01T11:00:00Z,ab000000-0000-0000-0000-000000000001,8dcf0b00-998f-55ba-9618-ae380aeb2c65,4548-4,Hemoglobin A1c,7.1,%,numeric"
+    },
+    {
+      "file": "observations.csv",
+      "line": 49,
+      "reason": "result is not a number",
+      "text": "2013-05-01T11:00:00Z,ab000000-0000-0000-0000-000000000001,e4a2f34b-5ee2-5e00-82f0-71ba7d539e18,4548-4,Hemoglobin A1c,high,%,numeric"
+    },
+    {
+      "file": "observations.csv",
+      "line": 50,
+      "reason": "result is impossible",
+      "text": "2013-05-01T11:00:00Z,ab000000-0000-0000-0000-000000000001,e4a2f34b-5ee2-5e00-82f0-71ba7d539e18,4548-4,Hemoglobin A1c,700,%,numeric"
+    },
+    {
+      "file": "observations.csv",
+      "line": 51,
+      "reason": "unit is wrong for this test",
+      "text": "2013-05-01T11:00:00Z,ab000000-0000-0000-0000-000000000001,e4a2f34b-5ee2-5e00-82f0-71ba7d539e18,4548-4,Hemoglobin A1c,7.1,mg/dL,numeric"
+    },
+    {
+      "file": "observations.csv",
+      "line": 52,
+      "reason": "unknown patient",
+      "text": "2013-05-01T11:00:00Z,nobody,4b78e8ae-2c36-50e7-8b28-9d3e5154a533,4548-4,Hemoglobin A1c,7.1,%,numeric"
+    },
+    {
+      "file": "observations.csv",
+      "line": 53,
+      "reason": "repeated row",
+      "text": "2013-05-01T11:00:00Z,ab000000-0000-0000-0000-000000000001,e4a2f34b-5ee2-5e00-82f0-71ba7d539e18,4548-4,Hemoglobin A1c,7.1,%,numeric"
+    },
+    {
+      "file": "observations.csv",
+      "line": 54,
+      "reason": "row cannot be read",
+      "text": "2013-05-01T11:00:00Z,x,x,4548-4,\"a quote that never closes,7.1,%,numeric"
+    },
+    {
+      "file": "observations.csv",
+      "line": 55,
+      "reason": "row cannot be read",
+      "text": "too,few,values"
+    },
+    {
+      "file": "patients.csv",
+      "line": 47,
+      "reason": "patient ID is blank",
+      "text": ",,,,,,,No,Number,,,,,,,,,,,,,,,,"
+    }
+  ]
+}
