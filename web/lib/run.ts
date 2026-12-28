@@ -37,10 +37,15 @@ export type Bug = {
 /** A problem reads "name of the twin: what went wrong". A few are about the whole run and have no twin. */
 export function readProblem(problem: string, twins: Twin[]) {
   const twin = twins.find((t) => problem.startsWith(`${t.name}: `));
-  if (!twin) return { twin: null, wrong: problem, kind: "count" as const };
+  if (!twin) {
+    const sum = problem.match(/^(\d+) twins should raise the count by \1, but it rose by (\d+)$/);
+    return { twin: null, wrong: sum ? `${sum[1]} of them must be counted, but the program counted ${sum[2]}` : problem, kind: "count" as const };
+  }
   const wrong = problem.slice(twin.name.length + 2);
   const kind = wrong.startsWith("must not be counted") ? "intruder" : wrong.startsWith("must be counted") ? "missing" : "mislaid";
-  return { twin: twin.name, wrong: wrong.split("; ")[0], kind: kind as "intruder" | "missing" | "mislaid" };
+  const rows = wrong.match(/^must set aside (\d+) rows? as '(.+?)', but set aside (nothing|\d+)/);
+  const plain = kind === "mislaid" && rows ? `${rows[1]} of its rows are marked “${rows[2]}” in a right run, but here ${rows[3] === "nothing" ? "none" : `only ${rows[3]}`}` : wrong.split("; ")[0];
+  return { twin: twin.name, wrong: plain, kind: kind as "intruder" | "missing" | "mislaid" };
 }
 
 /** 67 -> "67th" */

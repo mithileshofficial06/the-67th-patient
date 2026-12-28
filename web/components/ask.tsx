@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { whole } from "@/lib/run";
 import { Patch } from "./sewn";
 import { Stitched } from "./stitched";
@@ -12,6 +13,12 @@ type Choices = {
 };
 type Answer = { status: "counted" | "refused" | "withheld"; patients: number | null; twins: number; reason?: string };
 
+const EXAMPLES: { name: string; ask: Record<string, string> }[] = [
+  { name: "Diabetes", ask: { diagnosis: "44054006" } },
+  { name: "Takes metformin", ask: { drug: "metformin" } },
+  { name: "Blood sugar above 9", ask: { lab: "4548-4", side: "above", limit: "9" } },
+];
+
 const field = "mt-1 block w-full rounded border-2 border-drape/45 bg-white px-3 py-2 font-normal disabled:opacity-60";
 
 export function Ask({ live }: { live: boolean }) {
@@ -19,6 +26,7 @@ export function Ask({ live }: { live: boolean }) {
   const [lab, setLab] = useState("");
   const [answer, setAnswer] = useState<Answer | string | null>(null);
   const [asking, setAsking] = useState(false);
+  const paper = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (live) fetch("/api/choices").then((reply) => (reply.ok ? reply.json() : null)).then(setChoices).catch(() => {});
@@ -41,6 +49,16 @@ export function Ask({ live }: { live: boolean }) {
     setAsking(false);
   }
 
+  /** Fills in the form like a person would, and presses the button. */
+  function show(example: Record<string, string>) {
+    const form = paper.current!;
+    form.reset();
+    flushSync(() => setLab(example.lab ?? ""));
+    for (const [name, value] of Object.entries(example)) (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement).value = value;
+    form.requestSubmit();
+  }
+
+  const examples = EXAMPLES.filter(({ ask }) => choices && (!ask.diagnosis || choices.diagnoses.some((d) => d.code === ask.diagnosis)) && (!ask.drug || choices.drugs.some((d) => d.drug === ask.drug)) && (!ask.lab || choices.labs.some((l) => l.code === ask.lab)));
   const unit = choices?.labs.find((l) => l.code === lab)?.unit;
   const counted = answer !== null && typeof answer !== "string" ? answer : null;
   return (
@@ -52,7 +70,15 @@ export function Ask({ live }: { live: boolean }) {
       </p>
       <div className="mt-10 grid items-start gap-x-[4vw] gap-y-10 lg:grid-cols-[minmax(0,50fr)_minmax(0,44fr)]">
         <Patch className="px-6 py-7 sm:px-9">
-          <form onSubmit={ask}>
+          {examples.length > 0 && (
+            <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-b-2 border-dashed border-drape/30 pb-6 text-lg font-semibold">
+              <span>Try one:</span>
+              {examples.map(({ name, ask }) => (
+                <button key={name} type="button" disabled={asking} onClick={() => show(ask)} className="cursor-pointer rounded-full border-2 border-drape px-4 py-1.5 leading-tight transition-colors hover:bg-drape hover:text-cotton">{name}</button>
+              ))}
+            </div>
+          )}
+          <form ref={paper} onSubmit={ask}>
             <fieldset disabled={!choices} className="grid gap-5 text-lg font-semibold sm:grid-cols-2">
               <label>Diagnosis
                 <select name="diagnosis" className={field}>

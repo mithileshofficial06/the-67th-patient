@@ -95,14 +95,14 @@ export function BreakIt({ report, bugs }: { report: Report; bugs: Bug[] | null }
                     <Band pink className="w-full">
                       <div className="flex h-full items-center gap-[3cqw]">
                         <p className="font-tall text-[74cqh] leading-none font-extrabold">{next.replace(/\D/g, "")}</p>
-                        <p className={`leading-[1.04] font-bold ${(problem.twin ?? problem.wrong).length > 38 ? "text-[24cqh]" : "text-[33cqh]"}`}>{sentence(problem.twin ?? problem.wrong)}</p>
+                        <p className={`leading-[1.04] font-bold ${(problem.twin ?? "").length > 38 ? "text-[24cqh]" : "text-[33cqh]"}`}>{problem.twin ? sentence(problem.twin) : "Somebody was counted more than once"}</p>
                       </div>
                     </Band>
                   </div>
                 ) : (
                   <div className="relative aspect-[2800/520]">
                     <span className={`absolute inset-x-[7%] inset-y-[17%] grid place-items-center rounded-xl border-[3px] border-dashed text-center font-print text-[clamp(1rem,1.5vw,1.6rem)] leading-tight font-semibold ${problem ? "appear border-pink text-[#ff9dbd]" : "border-cotton/45 text-cotton/85"}`}>
-                      {problem ? `Missing: ${problem.twin}` : `The ${next} place is empty, as it should be`}
+                      {problem ? `${problem.kind === "mislaid" ? "Rows in the wrong place" : "Missing"}: ${problem.twin}` : `The ${next} place is empty, as it should be`}
                     </span>
                   </div>
                 )}
